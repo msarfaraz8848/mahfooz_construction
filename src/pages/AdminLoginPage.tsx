@@ -24,7 +24,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
   onBack,
   onNavigateHome
 }) => {
-  const { signIn, isLoading, error: authError, isSupabaseLive } = useAuth();
+  const { signIn, isAuthenticating, error: authError, isSupabaseLive } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,7 +41,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
     }
 
     const success = await signIn(email.trim(), password);
-    if (success) {
+    if (success === true) {
       onLoginSuccess();
     }
   };
@@ -165,15 +165,15 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
 
             <button
               type="submit"
-              disabled={isLoading || !isSupabaseLive}
+              disabled={isAuthenticating || !isSupabaseLive}
               className="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 disabled:opacity-50 disabled:cursor-not-allowed text-dark-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg shadow-gold-500/20 active:scale-[0.99] mt-2"
             >
-              {isLoading ? (
+              {isAuthenticating ? (
                 <div className="w-4 h-4 border-2 border-dark-950 border-t-transparent rounded-full animate-spin" />
               ) : (
                 <Lock className="w-4 h-4" />
               )}
-              <span>{isLoading ? 'Verifying Identity...' : 'Sign In to Dashboard'}</span>
+              <span>{isAuthenticating ? 'Verifying Identity...' : 'Sign In to Dashboard'}</span>
             </button>
           </form>
 

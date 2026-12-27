@@ -54,11 +54,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   onBack,
   children
 }) => {
-  const { user, signOut, isSupabaseLive } = useAuth();
+  const { user, isAdmin, signOut, isSupabaseLive } = useAuth();
   const { inquiries } = useWebsiteData();
 
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+
+  if (!isAdmin || !user || (user.role !== 'admin' && user.role !== 'superadmin')) {
+    return null;
+  }
 
   const newInquiriesCount = inquiries.filter((i) => i.status === 'new').length;
 

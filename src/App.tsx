@@ -60,7 +60,10 @@ function parseRoute(pathnameRaw: string, hashRaw: string): { view: ViewMode; tab
 }
 
 const MainApplication: React.FC = () => {
-  const { isAdmin, isLoading } = useAuth();
+  const { user, isAdmin, isLoading } = useAuth();
+  const hasAdminAccess = Boolean(
+    isAdmin && user && (user.role === 'admin' || user.role === 'superadmin')
+  );
   const initialRoute = parseRoute(window.location.pathname, window.location.hash);
 
   const [view, setView] = useState<ViewMode>(initialRoute.view);
@@ -166,12 +169,15 @@ const MainApplication: React.FC = () => {
     [adminTab]
   );
 
-  // Normalize /admin/login URL to /admin when an authenticated admin visits login
+  // Normalize /admin/login URL to /admin when an authenticated admin visits login,
+  // and redirect unauthorized direct /admin visits to /admin/login.
   useEffect(() => {
-    if (!isLoading && view === 'login' && isAdmin) {
+    if (!isLoading && view === 'login' && hasAdminAccess) {
       navigateTo('admin', ADMIN_TAB_PATHS[adminTab], { replace: true, tab: adminTab, preserveScroll: true });
+    } else if (!isLoading && view === 'admin' && !hasAdminAccess) {
+      navigateTo('login', '/admin/login', { replace: true, preserveScroll: true });
     }
-  }, [isLoading, view, isAdmin, adminTab, navigateTo]);
+  }, [isLoading, view, hasAdminAccess, adminTab, navigateTo]);
 
   const handleTabChange = useCallback(
     (tab: AdminTab, photoProjectId?: string) => {
@@ -207,7 +213,7 @@ const MainApplication: React.FC = () => {
 
   // 1. Admin Login Page
   if (view === 'login') {
-    if (isAdmin) {
+    if (hasAdminAccess) {
       return (
         <AdminLayout
           currentTab={adminTab}
@@ -230,7 +236,7 @@ const MainApplication: React.FC = () => {
 
   // 2. Admin Dashboard (Protected Route)
   if (view === 'admin') {
-    if (!isAdmin) {
+    if (!hasAdminAccess) {
       return (
         <AdminLoginPage
           onLoginSuccess={() => navigateTo('admin', '/admin', { replace: true, tab: 'overview' })}

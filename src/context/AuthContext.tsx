@@ -7,6 +7,7 @@ interface AuthContextType {
   user: AdminUser | null;
   isAdmin: boolean;
   isLoading: boolean;
+  isAuthenticating: boolean;
   error: string | null;
   signIn: (email: string, password: string) => Promise<boolean>;
   signOut: () => Promise<void>;
@@ -17,11 +18,35 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const LEGACY_LOCAL_ADMIN_KEY = 'mahfooz_admin_session';
 
+function hasAuthorizedRole(role: unknown): role is 'admin' | 'superadmin' {
+  return role === 'admin' || role === 'superadmin';
+}
+
+function clearLegacyLocalSession(): void {
+  try {
+    localStorage.removeItem(LEGACY_LOCAL_ADMIN_KEY);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+async function forceSupabaseSignOut(): Promise<void> {
+  clearLegacyLocalSession();
+  if (!supabase) return;
+  try {
+    await supabase.auth.signOut();
+  } catch (err) {
+    console.error('Error signing out unverified session:', err);
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isAuthenticating, setIsAuthenticating] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const isSigningInRef = useRef<boolean>(false);
+  const authOpIdRef = useRef<number>(0);
 
   const isSupabaseLive = isSupabaseConfigured();
 
@@ -30,44 +55,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null;
     }
 
-    const { data: adminRecord, error: adminError } = await supabase
-      .from('admin_users')
-      .select('id, email, full_name, role, created_at')
-      .eq('id', authUser.id)
-      .maybeSingle();
+    try {
+      const { data: adminRecord, error: adminError } = await supabase
+        .from('admin_users')
+        .select('id, email, full_name, role, created_at')
+        .eq('id', authUser.id)
+        .maybeSingle();
 
-    if (adminError || !adminRecord) {
+      if (adminError || !adminRecord) {
+        return null;
+      }
+
+      const emailMatches =
+        typeof adminRecord.email === 'string' &&
+        adminRecord.email.trim().toLowerCase() === authUser.email.trim().toLowerCase();
+
+      if (adminRecord.id !== authUser.id || !emailMatches || !hasAuthorizedRole(adminRecord.role)) {
+        return null;
+      }
+
+      return {
+        id: adminRecord.id,
+        email: adminRecord.email,
+        full_name: adminRecord.full_name || 'Administrator',
+        role: adminRecord.role,
+        created_at: adminRecord.created_at
+      };
+    } catch (err) {
+      console.error('Error verifying admin_users authorization:', err);
       return null;
     }
-
-    const emailMatches =
-      typeof adminRecord.email === 'string' &&
-      adminRecord.email.trim().toLowerCase() === authUser.email.trim().toLowerCase();
-
-    const hasValidRole = adminRecord.role === 'admin' || adminRecord.role === 'superadmin';
-
-    if (adminRecord.id !== authUser.id || !emailMatches || !hasValidRole) {
-      return null;
-    }
-
-    return {
-      id: adminRecord.id,
-      email: adminRecord.email,
-      full_name: adminRecord.full_name || 'Administrator',
-      role: adminRecord.role,
-      created_at: adminRecord.created_at
-    };
   }
 
   useEffect(() => {
     let isMounted = true;
 
     // Remove any legacy offline demo session from localStorage
-    try {
-      localStorage.removeItem(LEGACY_LOCAL_ADMIN_KEY);
-    } catch {
-      // Ignore storage access errors
-    }
+    clearLegacyLocalSession();
 
     if (!isSupabaseLive || !supabase) {
       setUser(null);
@@ -76,6 +100,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const initializeSession = async () => {
+      const opId = ++authOpIdRef.current;
+      let hasSession = false;
       try {
         const {
           data: { session },
@@ -87,21 +113,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         if (session?.user) {
+          hasSession = true;
           const verifiedAdmin = await verifyAdminRecord(session.user);
+          if (!isMounted || isSigningInRef.current || authOpIdRef.current !== opId) {
+            return;
+          }
           if (!verifiedAdmin) {
-            await supabase!.auth.signOut();
-            if (isMounted) {
+            await forceSupabaseSignOut();
+            if (isMounted && authOpIdRef.current === opId) {
               setUser(null);
             }
-          } else if (isMounted) {
+          } else {
             setUser(verifiedAdmin);
           }
-        } else if (isMounted) {
+        } else if (isMounted && !isSigningInRef.current && authOpIdRef.current === opId) {
           setUser(null);
         }
       } catch (err) {
         console.error('Error verifying Supabase session:', err);
-        if (isMounted) {
+        if (hasSession) {
+          await forceSupabaseSignOut();
+        }
+        if (isMounted && !isSigningInRef.current && authOpIdRef.current === opId) {
           setUser(null);
         }
       } finally {
@@ -116,21 +149,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (!isMounted || isSigningInRef.current) return;
 
+      const opId = ++authOpIdRef.current;
+
       if (event === 'SIGNED_OUT' || !session?.user) {
         setUser(null);
         return;
       }
 
-      const verifiedAdmin = await verifyAdminRecord(session.user);
-      if (!isMounted) return;
+      try {
+        const verifiedAdmin = await verifyAdminRecord(session.user);
+        if (!isMounted || isSigningInRef.current || authOpIdRef.current !== opId) return;
 
-      if (!verifiedAdmin) {
-        await supabase!.auth.signOut();
-        setUser(null);
-        setError('Access denied: Your account is not an authorized administrator.');
-      } else {
-        setUser(verifiedAdmin);
-        setError(null);
+        if (!verifiedAdmin) {
+          await forceSupabaseSignOut();
+          if (isMounted && authOpIdRef.current === opId) {
+            setUser(null);
+            setError('Access denied: Your account is not an authorized administrator.');
+          }
+        } else {
+          setUser(verifiedAdmin);
+          setError(null);
+        }
+      } catch (err) {
+        console.error('Auth state verification failed:', err);
+        await forceSupabaseSignOut();
+        if (isMounted && authOpIdRef.current === opId) {
+          setUser(null);
+          setError('Access denied: Unable to verify administrator authorization.');
+        }
       }
     });
 
@@ -141,12 +187,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [isSupabaseLive]);
 
   const signIn = async (email: string, password: string): Promise<boolean> => {
-    setIsLoading(true);
+    setIsAuthenticating(true);
     setError(null);
 
     if (!email.trim() || !password) {
       setError('Please provide both email and password.');
-      setIsLoading(false);
+      setIsAuthenticating(false);
       return false;
     }
 
@@ -154,18 +200,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setError(
         'Supabase authentication is not configured. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment.'
       );
-      setIsLoading(false);
+      setIsAuthenticating(false);
       return false;
     }
 
     isSigningInRef.current = true;
+    const opId = ++authOpIdRef.current;
     try {
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password
       });
 
-      if (signInError || !data.user) {
+      if (signInError || !data?.user || !data?.session) {
+        if (data?.user || data?.session) {
+          await forceSupabaseSignOut();
+        }
         setError(signInError?.message || 'Invalid email or password.');
         setUser(null);
         return false;
@@ -173,7 +223,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const verifiedAdmin = await verifyAdminRecord(data.user);
       if (!verifiedAdmin) {
-        await supabase.auth.signOut();
+        await forceSupabaseSignOut();
         setUser(null);
         setError(
           'Access denied: Your account is not registered as an administrator with an active admin or superadmin role.'
@@ -181,38 +231,49 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return false;
       }
 
-      setUser(verifiedAdmin);
-      return true;
+      if (authOpIdRef.current === opId) {
+        setUser(verifiedAdmin);
+      }
+      return authOpIdRef.current === opId;
     } catch (err: any) {
+      await forceSupabaseSignOut();
       setError(err?.message || 'Authentication failed. Please check your network connection.');
       setUser(null);
       return false;
     } finally {
       isSigningInRef.current = false;
-      setIsLoading(false);
+      setIsAuthenticating(false);
     }
   };
 
   const signOut = async () => {
-    setIsLoading(true);
+    authOpIdRef.current += 1;
+    setIsAuthenticating(true);
     try {
-      if (isSupabaseLive && supabase) {
-        await supabase.auth.signOut();
-      }
-      localStorage.removeItem(LEGACY_LOCAL_ADMIN_KEY);
+      await forceSupabaseSignOut();
     } finally {
       setUser(null);
       setError(null);
-      setIsLoading(false);
+      setIsAuthenticating(false);
     }
   };
+
+  const isAdmin = Boolean(
+    isSupabaseLive &&
+      supabase &&
+      user &&
+      user.id &&
+      user.email &&
+      hasAuthorizedRole(user.role)
+  );
 
   return (
     <AuthContext.Provider
       value={{
-        user,
-        isAdmin: Boolean(user && (user.role === 'admin' || user.role === 'superadmin')),
+        user: isAdmin ? user : null,
+        isAdmin,
         isLoading,
+        isAuthenticating,
         error,
         signIn,
         signOut,

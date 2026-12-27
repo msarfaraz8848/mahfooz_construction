@@ -172,7 +172,7 @@ export const WebsiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         apiService.getAchievements(includeDrafts),
         apiService.getLocations(includeDrafts),
         apiService.getTestimonials(includeDrafts),
-        includeDrafts ? apiService.getInquiries() : Promise.resolve([] as QuoteInquiry[])
+        isAdmin ? apiService.getInquiries() : Promise.resolve([] as QuoteInquiry[])
       ]);
 
       setSettings(fetchedSettings);
