@@ -7,6 +7,8 @@ export const TestimonialsSection: React.FC = () => {
 
   const publishedTestimonials = testimonials.filter((t) => t.is_published);
 
+  if (publishedTestimonials.length === 0) return null;
+
   return (
     <section id="testimonials" className="py-24 bg-dark-950 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

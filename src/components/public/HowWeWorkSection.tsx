@@ -4,12 +4,9 @@ import { ClipboardCheck, FileCheck, HardHat, Key, ArrowRight, Shield } from 'luc
 
 export const HowWeWorkSection: React.FC = () => {
   const { sections } = useWebsiteData();
-  const workSection = sections.how_we_work || {
-    title: 'A Disciplined, Transparent 4-Stage Construction Protocol',
-    subtitle: 'Our Proven Workflow',
-    content: 'We eliminate construction uncertainty through stringent project management, real-time photographic site updates, and clear milestone checkpoints.',
-    badge_text: 'Engineering Governance'
-  };
+  if (!sections.how_we_work || !sections.how_we_work.is_published) return null;
+
+  const workSection = sections.how_we_work;
 
   const steps = [
     {
@@ -100,10 +97,10 @@ export const HowWeWorkSection: React.FC = () => {
             </p>
           </div>
           <a
-            href="#quote"
+            href={workSection.primary_button_link || '#quote'}
             className="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-xs uppercase tracking-wider shrink-0 transition-all shadow-md shadow-gold-500/20 flex items-center gap-2"
           >
-            <span>Start Feasibility Inquiry</span>
+            <span>{workSection.primary_button_text || 'Start Feasibility Inquiry'}</span>
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>

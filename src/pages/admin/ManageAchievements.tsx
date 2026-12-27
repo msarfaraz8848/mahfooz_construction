@@ -55,12 +55,13 @@ export const ManageAchievements: React.FC = () => {
 
     setIsSaving(true);
     try {
+      const existing = editingId ? achievements.find((item) => item.id === editingId) : undefined;
       const payload = {
         metric_value: metricValue.trim(),
         label: label.trim(),
         description: description.trim() || undefined,
         icon_name: iconName,
-        display_order: 0,
+        display_order: existing?.display_order ?? achievements.length + 1,
         is_published: isPublished
       };
 

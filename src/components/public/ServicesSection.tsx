@@ -29,6 +29,8 @@ export const ServicesSection: React.FC = () => {
 
   const publishedServices = services.filter(s => s.is_published);
 
+  if (publishedServices.length === 0) return null;
+
   return (
     <section id="services" className="py-24 bg-dark-950 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -23,6 +23,15 @@ export const LocationsSection: React.FC = () => {
           </p>
         </div>
 
+        {activeLocations.length === 0 ? (
+          <div className="bg-dark-950 border border-dark-800 rounded-2xl p-10 text-center max-w-2xl mx-auto">
+            <MapPin className="w-10 h-10 text-gold-400 mx-auto mb-3" />
+            <h3 className="text-base font-bold text-white font-display">Project Coverage Inquiries</h3>
+            <p className="text-xs text-slate-400 mt-1.5">
+              Service regions can be added from the Admin Dashboard. Submit a quote request to confirm site availability in your area.
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {activeLocations.map((loc) => (
             <div
@@ -58,11 +67,12 @@ export const LocationsSection: React.FC = () => {
 
               <div className="pt-4 mt-6 border-t border-dark-800 flex items-center gap-2 text-[11px] text-slate-300">
                 <CheckCircle className="w-3.5 h-3.5 text-gold-400 shrink-0" />
-                <span>Permitted & Insured Coverage</span>
+                <span>Verified Regional Operations</span>
               </div>
             </div>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

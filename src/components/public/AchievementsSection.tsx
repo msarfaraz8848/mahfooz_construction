@@ -17,10 +17,21 @@ export const AchievementsSection: React.FC = () => {
 
   const publishedAchievements = achievements.filter((a) => a.is_published);
 
+  if (publishedAchievements.length === 0) return null;
+
+  const gridColsClass =
+    publishedAchievements.length === 1
+      ? 'grid-cols-1 max-w-md mx-auto'
+      : publishedAchievements.length === 2
+        ? 'grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto'
+        : publishedAchievements.length === 3
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4';
+
   return (
     <section id="achievements" className="py-20 bg-dark-900 border-t border-b border-dark-800 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className={`grid ${gridColsClass} gap-6`}>
           {publishedAchievements.map((item) => (
             <div
               key={item.id}

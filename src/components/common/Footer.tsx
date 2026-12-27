@@ -35,17 +35,17 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateLogin }) => {
                   {settings.site_name}
                 </span>
                 <span className="text-[10px] tracking-widest text-gold-400 uppercase font-medium block">
-                  Licensed General Contractor
+                  General Contracting & Construction
                 </span>
               </div>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              {settings.tagline}. Leading the benchmark in high-end residential estates, commercial developments, and structural engineering across premier districts.
+              {settings.tagline}. Dedicated to residential, commercial, and renovation construction with disciplined site supervision.
             </p>
             <div className="pt-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dark-900 border border-dark-700 text-[11px] text-gold-400 font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
-                Fully Licensed, Bonded & Insured
+                Quality-Driven Site Execution
               </span>
             </div>
           </div>
@@ -92,26 +92,39 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateLogin }) => {
               Contractor Office
             </h4>
             <div className="space-y-3 text-xs">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
-                <span>{settings.address}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-gold-400 shrink-0" />
-                <a href={`tel:${cleanPhone}`} className="hover:text-gold-400 transition-colors">
-                  {settings.phone}
-                </a>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-gold-400 shrink-0" />
-                <a href={`mailto:${settings.email}`} className="hover:text-gold-400 transition-colors">
-                  {settings.email}
-                </a>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-gold-400 shrink-0" />
-                <span>{settings.working_hours}</span>
-              </div>
+              {settings.address && (
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
+                  <span>{settings.address}</span>
+                </div>
+              )}
+              {cleanPhone && (
+                <div className="flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 text-gold-400 shrink-0" />
+                  <a href={`tel:${cleanPhone}`} className="hover:text-gold-400 transition-colors">
+                    {settings.phone}
+                  </a>
+                </div>
+              )}
+              {settings.email && (
+                <div className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-gold-400 shrink-0" />
+                  <a href={`mailto:${settings.email}`} className="hover:text-gold-400 transition-colors">
+                    {settings.email}
+                  </a>
+                </div>
+              )}
+              {settings.working_hours && (
+                <div className="flex items-center gap-2.5">
+                  <Clock className="w-4 h-4 text-gold-400 shrink-0" />
+                  <span>{settings.working_hours}</span>
+                </div>
+              )}
+              {!settings.address && !cleanPhone && !settings.email && (
+                <p className="text-slate-500 italic">
+                  Configure office address, phone, and email in Admin Dashboard.
+                </p>
+              )}
             </div>
           </div>
         </div>

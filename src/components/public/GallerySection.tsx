@@ -44,6 +44,8 @@ export const GallerySection: React.FC = () => {
 
   const activePhoto = selectedImageIndex !== null ? allGalleryPhotos[selectedImageIndex] : null;
 
+  if (allGalleryPhotos.length === 0) return null;
+
   const handleNext = () => {
     if (selectedImageIndex !== null) {
       setSelectedImageIndex((selectedImageIndex + 1) % allGalleryPhotos.length);

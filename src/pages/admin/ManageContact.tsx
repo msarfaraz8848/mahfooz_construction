@@ -1,18 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
 import { Phone, Mail, MapPin, Clock, MessageSquare, Save, Sparkles, Compass } from 'lucide-react';
 
 export const ManageContact: React.FC = () => {
   const { settings, updateSettings } = useWebsiteData();
 
-  const [phone, setPhone] = useState(settings.phone);
-  const [whatsapp, setWhatsapp] = useState(settings.whatsapp);
-  const [email, setEmail] = useState(settings.email);
-  const [address, setAddress] = useState(settings.address);
-  const [workingHours, setWorkingHours] = useState(settings.working_hours);
+  const [phone, setPhone] = useState(settings.phone || '');
+  const [whatsapp, setWhatsapp] = useState(settings.whatsapp || '');
+  const [email, setEmail] = useState(settings.email || '');
+  const [address, setAddress] = useState(settings.address || '');
+  const [workingHours, setWorkingHours] = useState(settings.working_hours || '');
   const [googleMapsUrl, setGoogleMapsUrl] = useState(settings.google_maps_url || '');
 
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    setPhone(settings.phone || '');
+    setWhatsapp(settings.whatsapp || '');
+    setEmail(settings.email || '');
+    setAddress(settings.address || '');
+    setWorkingHours(settings.working_hours || '');
+    setGoogleMapsUrl(settings.google_maps_url || '');
+  }, [settings]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +74,7 @@ export const ManageContact: React.FC = () => {
               </label>
               <input
                 type="text"
-                required
+                placeholder="e.g. +91 98765 43210"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 className="w-full bg-dark-950 border border-dark-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold-500"
@@ -76,11 +85,11 @@ export const ManageContact: React.FC = () => {
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
                 <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                <span>WhatsApp Hotline Number *</span>
+                <span>WhatsApp Hotline Number</span>
               </label>
               <input
                 type="text"
-                required
+                placeholder="e.g. +91 98765 43210"
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
                 className="w-full bg-dark-950 border border-dark-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold-500"
@@ -91,11 +100,11 @@ export const ManageContact: React.FC = () => {
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-gold-400" />
-                <span>Public Inquiries Email *</span>
+                <span>Public Inquiries Email</span>
               </label>
               <input
                 type="email"
-                required
+                placeholder="e.g. contact@mahfoozconstruction.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-dark-950 border border-dark-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold-500"
@@ -106,11 +115,11 @@ export const ManageContact: React.FC = () => {
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-gold-400" />
-                <span>Working & Site Supervision Hours *</span>
+                <span>Working & Site Supervision Hours</span>
               </label>
               <input
                 type="text"
-                required
+                placeholder="Monday – Saturday: 8:00 AM – 6:00 PM"
                 value={workingHours}
                 onChange={(e) => setWorkingHours(e.target.value)}
                 className="w-full bg-dark-950 border border-dark-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold-500"
@@ -121,11 +130,11 @@ export const ManageContact: React.FC = () => {
             <div className="md:col-span-2">
               <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-gold-400" />
-                <span>Contractor Headquarters / Office Address *</span>
+                <span>Contractor Headquarters / Office Address</span>
               </label>
               <input
                 type="text"
-                required
+                placeholder="Enter your office or business address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 className="w-full bg-dark-950 border border-dark-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-gold-500"

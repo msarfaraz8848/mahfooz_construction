@@ -1,17 +1,20 @@
 import React from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
-import { ArrowRight, ShieldCheck, Award, Building, HardHat } from 'lucide-react';
+import { ArrowRight, ShieldCheck, CheckCircle2, Building, HardHat } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
-  const { sections } = useWebsiteData();
-  const hero = sections.hero || {
-    title: 'Architectural Mastery. Engineered Precision. Built for Generations.',
-    subtitle: 'Licensed General Contractor & Structural Specialist',
-    content: 'Delivering bespoke high-end residences, complex commercial facilities, and structural renovations with uncompromising craftsmanship and site discipline.',
-    badge_text: 'Licensed & Insured Master Contractor',
+  const { sections, settings } = useWebsiteData();
+
+  const publishedHero = sections.hero?.is_published ? sections.hero : null;
+
+  const hero = publishedHero || {
+    title: settings.site_name || 'Mohammad Mahfooz',
+    subtitle: settings.tagline || 'General Contracting & Construction Services',
+    content: 'Delivering residential, commercial, and renovation construction with disciplined site supervision and transparent execution.',
+    badge_text: 'Construction & Project Execution',
     primary_button_text: 'Explore Completed Projects',
     primary_button_link: '#projects',
-    secondary_button_text: 'Request an Accurate Quote',
+    secondary_button_text: settings.hero_cta_text || 'Request an Accurate Quote',
     secondary_button_link: '#quote',
     image_url: 'https://images.unsplash.com/photo-1541888946425-d0fbb186c5f7?auto=format&fit=crop&w=1920&q=80'
   };
@@ -101,11 +104,11 @@ export const HeroSection: React.FC = () => {
 
             <div className="hidden sm:flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-gold-500/10 border border-gold-500/20 flex items-center justify-center shrink-0">
-                <Award className="w-4 h-4 text-gold-400" />
+                <CheckCircle2 className="w-4 h-4 text-gold-400" />
               </div>
               <div>
-                <p className="text-slate-200 font-semibold">Master Craftsmanship</p>
-                <p className="text-[11px] text-slate-400">End-to-end structural warranty</p>
+                <p className="text-slate-200 font-semibold">Quality Craftsmanship</p>
+                <p className="text-[11px] text-slate-400">Disciplined execution & finishing</p>
               </div>
             </div>
           </div>

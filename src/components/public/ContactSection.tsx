@@ -37,21 +37,37 @@ export const ContactSection: React.FC = () => {
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                   Direct Line
                 </span>
-                <a
-                  href={`tel:${cleanPhone}`}
-                  className="text-base font-bold text-white hover:text-gold-400 transition-colors mt-1 block"
-                >
-                  {settings.phone}
-                </a>
+                {cleanPhone ? (
+                  <a
+                    href={`tel:${cleanPhone}`}
+                    className="text-base font-bold text-white hover:text-gold-400 transition-colors mt-1 block"
+                  >
+                    {settings.phone}
+                  </a>
+                ) : (
+                  <span className="text-sm font-medium text-slate-400 mt-1 block">
+                    Request via Quote Form
+                  </span>
+                )}
               </div>
             </div>
-            <a
-              href={`tel:${cleanPhone}`}
-              className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 hover:text-gold-300 uppercase tracking-wider"
-            >
-              <span>Call Direct</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+            {cleanPhone ? (
+              <a
+                href={`tel:${cleanPhone}`}
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 hover:text-gold-300 uppercase tracking-wider"
+              >
+                <span>Call Direct</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            ) : (
+              <a
+                href="#quote"
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 hover:text-gold-300 uppercase tracking-wider"
+              >
+                <span>Request Callback</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            )}
           </div>
 
           {/* WhatsApp Direct */}
@@ -69,7 +85,7 @@ export const ContactSection: React.FC = () => {
                 </span>
               </div>
             </div>
-            {cleanWhatsApp && (
+            {cleanWhatsApp ? (
               <a
                 href={`https://wa.me/${cleanWhatsApp}`}
                 target="_blank"
@@ -77,6 +93,14 @@ export const ContactSection: React.FC = () => {
                 className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 uppercase tracking-wider"
               >
                 <span>Launch Chat</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            ) : (
+              <a
+                href="#quote"
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-gold-300 uppercase tracking-wider"
+              >
+                <span>Submit Inquiry</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             )}
@@ -92,21 +116,37 @@ export const ContactSection: React.FC = () => {
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
                   Official Correspondence
                 </span>
-                <a
-                  href={`mailto:${settings.email}`}
-                  className="text-sm font-bold text-white hover:text-gold-400 transition-colors mt-1 block break-all"
-                >
-                  {settings.email}
-                </a>
+                {settings.email ? (
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="text-sm font-bold text-white hover:text-gold-400 transition-colors mt-1 block break-all"
+                  >
+                    {settings.email}
+                  </a>
+                ) : (
+                  <span className="text-sm font-medium text-slate-400 mt-1 block">
+                    Use Online Inquiry Form
+                  </span>
+                )}
               </div>
             </div>
-            <a
-              href={`mailto:${settings.email}`}
-              className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 hover:text-gold-300 uppercase tracking-wider"
-            >
-              <span>Email Contractor</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+            {settings.email ? (
+              <a
+                href={`mailto:${settings.email}`}
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 hover:text-gold-300 uppercase tracking-wider"
+              >
+                <span>Email Contractor</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            ) : (
+              <a
+                href="#quote"
+                className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 hover:text-gold-300 uppercase tracking-wider"
+              >
+                <span>Send Project Details</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            )}
           </div>
 
           {/* Office & Site Hours */}
@@ -120,12 +160,12 @@ export const ContactSection: React.FC = () => {
                   Contractor Field Hours
                 </span>
                 <span className="text-xs font-semibold text-slate-200 mt-1 block">
-                  {settings.working_hours}
+                  {settings.working_hours || 'Monday – Saturday: 8:00 AM – 6:00 PM'}
                 </span>
               </div>
             </div>
             <span className="mt-6 text-[11px] text-slate-400 font-medium">
-              Emergency site response 24/7 for active builds
+              Site reviews scheduled by appointment
             </span>
           </div>
         </div>
@@ -141,7 +181,7 @@ export const ContactSection: React.FC = () => {
                 Main Contractor Headquarters
               </h4>
               <p className="text-xs text-slate-300 mt-1">
-                {settings.address}
+                {settings.address || 'Consultation & site walkthroughs by appointment'}
               </p>
               <p className="text-[11px] text-slate-500 mt-0.5">
                 Site visits and architectural blueprint reviews by appointment only.
@@ -149,15 +189,17 @@ export const ContactSection: React.FC = () => {
             </div>
           </div>
 
-          <a
-            href={settings.google_maps_url || 'https://maps.google.com'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-5 py-2.5 rounded-lg bg-dark-950 hover:bg-dark-800 text-gold-400 border border-gold-500/30 text-xs font-semibold uppercase tracking-wider shrink-0 transition-colors flex items-center gap-2"
-          >
-            <span>View on Google Maps</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </a>
+          {settings.google_maps_url && (
+            <a
+              href={settings.google_maps_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-lg bg-dark-950 hover:bg-dark-800 text-gold-400 border border-gold-500/30 text-xs font-semibold uppercase tracking-wider shrink-0 transition-colors flex items-center gap-2"
+            >
+              <span>View on Google Maps</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          )}
         </div>
       </div>
     </section>

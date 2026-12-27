@@ -66,19 +66,57 @@ export const apiService = {
         .from('website_settings')
         .select('*')
         .limit(1)
-        .single();
+        .maybeSingle();
       if (!error && data) return data as WebsiteSettings;
+      if (!error && !data) {
+        return {
+          id: '00000000-0000-0000-0000-000000000001',
+          site_name: 'Mohammad Mahfooz',
+          tagline: 'General Contracting & Construction Services',
+          phone: '',
+          whatsapp: '',
+          email: '',
+          address: '',
+          working_hours: 'Monday – Saturday: 8:00 AM – 6:00 PM',
+          google_maps_url: '',
+          primary_accent_color: '#C5A028',
+          hero_cta_text: 'Schedule a Private Site Review',
+          logo_url: ''
+        };
+      }
+      throw error;
     }
     return getLocal<WebsiteSettings>(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
   },
 
   async updateSettings(settings: Partial<WebsiteSettings>): Promise<WebsiteSettings> {
     if (isSupabaseConfigured() && supabase) {
-      const current = await this.getSettings();
+      const { data: existing } = await supabase
+        .from('website_settings')
+        .select('*')
+        .limit(1)
+        .maybeSingle();
+
+      if (existing) {
+        const { data, error } = await supabase
+          .from('website_settings')
+          .update({ ...settings, updated_at: new Date().toISOString() })
+          .eq('id', existing.id)
+          .select()
+          .single();
+        if (error) throw error;
+        return data as WebsiteSettings;
+      }
+
       const { data, error } = await supabase
         .from('website_settings')
-        .update({ ...settings, updated_at: new Date().toISOString() })
-        .eq('id', current.id)
+        .insert([{
+          id: '00000000-0000-0000-0000-000000000001',
+          site_name: 'Mohammad Mahfooz',
+          tagline: 'General Contracting & Construction Services',
+          ...settings,
+          updated_at: new Date().toISOString()
+        }])
         .select()
         .single();
       if (error) throw error;
@@ -98,13 +136,14 @@ export const apiService = {
       const { data, error } = await supabase
         .from('website_sections')
         .select('*');
-      if (!error && data && data.length > 0) {
+      if (!error && data) {
         const map: Record<string, WebsiteSection> = {};
         data.forEach(item => {
           map[item.section_key] = item;
         });
         return map;
       }
+      throw error;
     }
     return getLocal<Record<string, WebsiteSection>>(STORAGE_KEYS.SECTIONS, INITIAL_SECTIONS);
   },
@@ -592,7 +631,8 @@ export const apiService = {
 
   async deleteAchievement(id: string): Promise<void> {
     if (isSupabaseConfigured() && supabase) {
-      await supabase.from('achievements').delete().eq('id', id);
+      const { error } = await supabase.from('achievements').delete().eq('id', id);
+      if (error) throw error;
       return;
     }
     const list = getLocal<Achievement[]>(STORAGE_KEYS.ACHIEVEMENTS, INITIAL_ACHIEVEMENTS);
@@ -657,7 +697,8 @@ export const apiService = {
 
   async deleteLocation(id: string): Promise<void> {
     if (isSupabaseConfigured() && supabase) {
-      await supabase.from('service_locations').delete().eq('id', id);
+      const { error } = await supabase.from('service_locations').delete().eq('id', id);
+      if (error) throw error;
       return;
     }
     const list = getLocal<ServiceLocation[]>(STORAGE_KEYS.LOCATIONS, INITIAL_LOCATIONS);
@@ -722,7 +763,8 @@ export const apiService = {
 
   async deleteTestimonial(id: string): Promise<void> {
     if (isSupabaseConfigured() && supabase) {
-      await supabase.from('testimonials').delete().eq('id', id);
+      const { error } = await supabase.from('testimonials').delete().eq('id', id);
+      if (error) throw error;
       return;
     }
     const list = getLocal<Testimonial[]>(STORAGE_KEYS.TESTIMONIALS, INITIAL_TESTIMONIALS);
@@ -739,6 +781,7 @@ export const apiService = {
         .select('*')
         .order('created_at', { ascending: false });
       if (!error && data) return data as QuoteInquiry[];
+      return [];
     }
     return getLocal<QuoteInquiry[]>(STORAGE_KEYS.INQUIRIES, INITIAL_INQUIRIES);
   },
@@ -754,13 +797,25 @@ export const apiService = {
     };
 
     if (isSupabaseConfigured() && supabase) {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('quote_inquiries')
-        .insert([newInquiry])
-        .select()
-        .single();
+        .insert([{
+          id: newInquiry.id,
+          customer_name: newInquiry.customer_name,
+          phone_number: newInquiry.phone_number,
+          email: newInquiry.email ?? null,
+          project_location: newInquiry.project_location,
+          construction_type: newInquiry.construction_type,
+          estimated_budget: newInquiry.estimated_budget ?? null,
+          plot_area: newInquiry.plot_area ?? null,
+          requirements: newInquiry.requirements,
+          status: 'new',
+          admin_notes: null,
+          created_at: newInquiry.created_at,
+          updated_at: newInquiry.updated_at
+        }]);
       if (error) throw error;
-      return data as QuoteInquiry;
+      return newInquiry;
     }
 
     const list = getLocal<QuoteInquiry[]>(STORAGE_KEYS.INQUIRIES, INITIAL_INQUIRIES);
@@ -797,7 +852,8 @@ export const apiService = {
 
   async deleteInquiry(id: string): Promise<void> {
     if (isSupabaseConfigured() && supabase) {
-      await supabase.from('quote_inquiries').delete().eq('id', id);
+      const { error } = await supabase.from('quote_inquiries').delete().eq('id', id);
+      if (error) throw error;
       return;
     }
     const list = getLocal<QuoteInquiry[]>(STORAGE_KEYS.INQUIRIES, INITIAL_INQUIRIES);

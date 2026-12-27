@@ -4,25 +4,10 @@ import { CheckCircle2, Shield, Compass, ArrowUpRight } from 'lucide-react';
 
 export const AboutSection: React.FC = () => {
   const { sections } = useWebsiteData();
-  const about = sections.about || {
-    title: 'Decades of Unyielding Craftsmanship and Engineering Integrity',
-    subtitle: 'About Mohammad Mahfooz',
-    content: 'Mohammad Mahfooz leads one of the region\'s premier contracting operations, recognized for turning ambitious architectural blueprints into enduring, precision-engineered structures.',
-    badge_text: 'Contractor Leadership',
-    image_url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80',
-    secondary_image_url: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80',
-    extra_data: {
-      philosophy: 'Structural integrity is never a compromise. We build as if our own name is etched into every cubic meter of concrete.',
-      certifications: ['Licensed General Contractor Class A', 'OSHA 30 Certified Supervisor', 'Master Structural Specialist']
-    }
-  };
+  if (!sections.about || !sections.about.is_published) return null;
 
-  const certifications = (about.extra_data?.certifications as string[]) || [
-    'Licensed General Contractor Class A',
-    'OSHA 30 Certified Site Supervisor',
-    'Advanced Structural Concrete & Steel Specialist',
-    'Comprehensive Comprehensive Liability & Workmanship Bonded'
-  ];
+  const about = sections.about;
+  const certifications = (about.extra_data?.certifications as string[]) || [];
 
   return (
     <section id="about" className="py-24 bg-dark-900 border-t border-dark-800 relative overflow-hidden">
@@ -87,34 +72,36 @@ export const AboutSection: React.FC = () => {
             )}
 
             {/* Credentials / Pillars checklist */}
-            <div className="pt-2">
-              <h4 className="text-xs font-bold text-gold-400 uppercase tracking-widest mb-3">
-                Licensing & Core Standards
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {certifications.map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2.5 text-xs text-slate-200">
-                    <CheckCircle2 className="w-4 h-4 text-gold-400 shrink-0" />
-                    <span>{item}</span>
-                  </div>
-                ))}
+            {certifications.length > 0 && (
+              <div className="pt-2">
+                <h4 className="text-xs font-bold text-gold-400 uppercase tracking-widest mb-3">
+                  Core Standards & Highlights
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {certifications.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-2.5 text-xs text-slate-200">
+                      <CheckCircle2 className="w-4 h-4 text-gold-400 shrink-0" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Action Buttons */}
             <div className="pt-4 flex flex-wrap items-center gap-4">
               <a
-                href="#services"
+                href={about.primary_button_link || '#services'}
                 className="px-6 py-3 rounded-lg bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-gold-500/20 flex items-center gap-2"
               >
-                <span>View Our Capabilities</span>
+                <span>{about.primary_button_text || 'View Our Capabilities'}</span>
                 <ArrowUpRight className="w-4 h-4" />
               </a>
               <a
-                href="#contact"
+                href={about.secondary_button_link || '#contact'}
                 className="px-6 py-3 rounded-lg bg-dark-950 hover:bg-dark-800 text-slate-200 hover:text-gold-300 border border-dark-700 text-xs font-semibold uppercase tracking-wider transition-all"
               >
-                Direct Inquiries
+                {about.secondary_button_text || 'Direct Inquiries'}
               </a>
             </div>
           </div>

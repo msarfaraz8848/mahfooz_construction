@@ -50,12 +50,13 @@ export const ManageLocations: React.FC = () => {
 
     setIsSaving(true);
     try {
+      const existing = editingId ? locations.find((item) => item.id === editingId) : undefined;
       const payload = {
         city_name: cityName.trim(),
         state_region: stateRegion.trim(),
         coverage_description: coverageDescription.trim() || undefined,
         is_active: isActive,
-        display_order: 0
+        display_order: existing?.display_order ?? locations.length + 1
       };
 
       if (editingId) {

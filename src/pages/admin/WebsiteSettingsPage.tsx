@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
 import { Save, Sparkles, Palette, Globe, Compass, Image as ImageIcon } from 'lucide-react';
 import { ImageUploadModal } from '../../components/common/ImageUploadModal';
@@ -14,6 +14,14 @@ export const WebsiteSettingsPage: React.FC = () => {
 
   const [isSaving, setIsSaving] = useState(false);
   const [logoModalOpen, setLogoModalOpen] = useState(false);
+
+  useEffect(() => {
+    setSiteName(settings.site_name || '');
+    setTagline(settings.tagline || '');
+    setHeroCtaText(settings.hero_cta_text || '');
+    setAccentColor(settings.primary_accent_color || '#C5A028');
+    setLogoUrl(settings.logo_url || '');
+  }, [settings]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

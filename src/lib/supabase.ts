@@ -1,16 +1,19 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const rawSupabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+const supabaseUrl = /^[a-z0-9]{20}$/.test(rawSupabaseUrl)
+  ? `https://${rawSupabaseUrl}.supabase.co`
+  : rawSupabaseUrl;
+const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
 // Check if valid URL and key are provided
 export const isSupabaseConfigured = (): boolean => {
   return Boolean(
-    supabaseUrl && 
-    supabaseAnonKey && 
-    supabaseUrl.startsWith('https://') &&
-    supabaseUrl.includes('.supabase.co') &&
-    supabaseAnonKey.length > 20
+    supabaseUrl &&
+      supabaseAnonKey &&
+      /^https?:\/\/.+/.test(supabaseUrl) &&
+      !supabaseUrl.includes('your-project-id') &&
+      supabaseAnonKey.length > 20
   );
 };
 

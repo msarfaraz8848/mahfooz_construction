@@ -12,6 +12,8 @@ import {
   InquiryStatus
 } from '../types';
 import { apiService } from '../services/api';
+import { isSupabaseConfigured } from '../lib/supabase';
+import { useAuth } from './AuthContext';
 import {
   INITIAL_SETTINGS,
   INITIAL_SECTIONS,
@@ -95,14 +97,44 @@ interface WebsiteDataContextType {
 const WebsiteDataContext = createContext<WebsiteDataContextType | undefined>(undefined);
 
 export const WebsiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [settings, setSettings] = useState<WebsiteSettings>(INITIAL_SETTINGS);
-  const [sections, setSections] = useState<Record<string, WebsiteSection>>(INITIAL_SECTIONS);
-  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
-  const [services, setServices] = useState<Service[]>(INITIAL_SERVICES);
-  const [achievements, setAchievements] = useState<Achievement[]>(INITIAL_ACHIEVEMENTS);
-  const [locations, setLocations] = useState<ServiceLocation[]>(INITIAL_LOCATIONS);
-  const [testimonials, setTestimonials] = useState<Testimonial[]>(INITIAL_TESTIMONIALS);
-  const [inquiries, setInquiries] = useState<QuoteInquiry[]>(INITIAL_INQUIRIES);
+  const { isAdmin } = useAuth();
+  const isSupabaseLive = isSupabaseConfigured();
+
+  const [settings, setSettings] = useState<WebsiteSettings>(
+    isSupabaseLive
+      ? {
+          id: '00000000-0000-0000-0000-000000000001',
+          site_name: 'Mohammad Mahfooz',
+          tagline: 'General Contracting & Construction Services',
+          phone: '',
+          whatsapp: '',
+          email: '',
+          address: '',
+          working_hours: '',
+          google_maps_url: '',
+          primary_accent_color: '#C5A028',
+          hero_cta_text: 'Request a Quote',
+          logo_url: ''
+        }
+      : INITIAL_SETTINGS
+  );
+  const [sections, setSections] = useState<Record<string, WebsiteSection>>(
+    isSupabaseLive ? {} : INITIAL_SECTIONS
+  );
+  const [projects, setProjects] = useState<Project[]>(isSupabaseLive ? [] : INITIAL_PROJECTS);
+  const [services, setServices] = useState<Service[]>(isSupabaseLive ? [] : INITIAL_SERVICES);
+  const [achievements, setAchievements] = useState<Achievement[]>(
+    isSupabaseLive ? [] : INITIAL_ACHIEVEMENTS
+  );
+  const [locations, setLocations] = useState<ServiceLocation[]>(
+    isSupabaseLive ? [] : INITIAL_LOCATIONS
+  );
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(
+    isSupabaseLive ? [] : INITIAL_TESTIMONIALS
+  );
+  const [inquiries, setInquiries] = useState<QuoteInquiry[]>(
+    isSupabaseLive ? [] : INITIAL_INQUIRIES
+  );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [selectedProjectForModal, setSelectedProjectForModal] = useState<Project | null>(null);
@@ -122,6 +154,7 @@ export const WebsiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const refreshAllData = useCallback(async () => {
     try {
       setIsLoading(true);
+      const includeDrafts = isAdmin || !isSupabaseLive;
       const [
         fetchedSettings,
         fetchedSections,
@@ -134,12 +167,12 @@ export const WebsiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       ] = await Promise.all([
         apiService.getSettings(),
         apiService.getSections(),
-        apiService.getProjects(true), // Load all including drafts for admin state
-        apiService.getServices(true),
-        apiService.getAchievements(true),
-        apiService.getLocations(true),
-        apiService.getTestimonials(true),
-        apiService.getInquiries()
+        apiService.getProjects(includeDrafts),
+        apiService.getServices(includeDrafts),
+        apiService.getAchievements(includeDrafts),
+        apiService.getLocations(includeDrafts),
+        apiService.getTestimonials(includeDrafts),
+        includeDrafts ? apiService.getInquiries() : Promise.resolve([] as QuoteInquiry[])
       ]);
 
       setSettings(fetchedSettings);
@@ -152,11 +185,11 @@ export const WebsiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setInquiries(fetchedInquiries);
     } catch (err: any) {
       console.error('Error refreshing website data:', err);
-      showToast('Notice: Loaded cached website content.', 'info');
+      showToast('Unable to load live website data.', 'error');
     } finally {
       setIsLoading(false);
     }
-  }, [showToast]);
+  }, [isAdmin, isSupabaseLive, showToast]);
 
   useEffect(() => {
     refreshAllData();

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
 import { ImageUploadModal } from '../../components/common/ImageUploadModal';
 import { Save, Image as ImageIcon, Sparkles } from 'lucide-react';
@@ -16,7 +16,7 @@ export const ManageAbout: React.FC = () => {
     image_url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80',
     extra_data: {
       philosophy: 'Structural integrity is never a compromise.',
-      certifications: ['Licensed General Contractor Class A', 'OSHA 30 Certified Supervisor']
+      certifications: ['General Contracting Experience', 'Dedicated Site Supervision']
     },
     is_published: true
   };
@@ -30,6 +30,18 @@ export const ManageAbout: React.FC = () => {
     ((aboutSection.extra_data?.certifications as string[]) || []).join('\n')
   );
   const [imageUrl, setImageUrl] = useState(aboutSection.image_url || '');
+
+  useEffect(() => {
+    if (!sections.about) return;
+    const s = sections.about;
+    setTitle(s.title);
+    setSubtitle(s.subtitle || '');
+    setBadgeText(s.badge_text || '');
+    setContent(s.content || '');
+    setPhilosophy((s.extra_data?.philosophy as string) || '');
+    setCertificationsText(((s.extra_data?.certifications as string[]) || []).join('\n'));
+    setImageUrl(s.image_url || '');
+  }, [sections.about]);
 
   const [isSaving, setIsSaving] = useState(false);
   const [imageModalOpen, setImageModalOpen] = useState(false);

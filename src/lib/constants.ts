@@ -13,15 +13,15 @@ import { formatINRRange } from './currency';
 export const INITIAL_SETTINGS: WebsiteSettings = {
   id: 'settings-001',
   site_name: 'Mohammad Mahfooz',
-  tagline: 'Master General Contractor & Architectural Construction',
-  phone: '+1 (555) 782-9012',
-  whatsapp: '+1 (555) 782-9012',
-  email: 'contact@mahfoozconstruction.com',
-  address: '742 Grand Central Boulevard, Engineering Quarter',
-  working_hours: 'Monday – Saturday: 7:30 AM – 6:30 PM',
-  google_maps_url: 'https://maps.google.com',
+  tagline: 'General Contracting & Construction Services',
+  phone: '',
+  whatsapp: '',
+  email: '',
+  address: '',
+  working_hours: 'Monday – Saturday: 8:00 AM – 6:00 PM',
+  google_maps_url: '',
   primary_accent_color: '#C5A028',
-  hero_cta_text: 'Schedule Site Consultation',
+  hero_cta_text: 'Request a Consultation',
   logo_url: ''
 };
 
@@ -29,25 +29,25 @@ export const INITIAL_SECTIONS: Record<string, WebsiteSection> = {
   hero: {
     id: 'sec-hero-01',
     section_key: 'hero',
-    title: 'Architectural Mastery. Engineered Precision. Built for Generations.',
-    subtitle: 'Licensed General Contractor & Structural Specialist',
-    content: 'Delivering bespoke high-end residences, complex commercial facilities, and structural renovations with uncompromising craftsmanship and site discipline.',
-    badge_text: 'Licensed & Insured Master Contractor',
+    title: 'Engineered Precision. Built for Generations.',
+    subtitle: 'General Contracting & Civil Construction',
+    content: 'Delivering residential, commercial, and renovation construction with disciplined site supervision and transparent execution.',
+    badge_text: 'Quality Craftsmanship & Site Discipline',
     primary_button_text: 'Explore Completed Projects',
     primary_button_link: '#projects',
     secondary_button_text: 'Request an Accurate Quote',
     secondary_button_link: '#quote',
     image_url: 'https://images.unsplash.com/photo-1541888946425-d0fbb186c5f7?auto=format&fit=crop&w=1920&q=80',
-    is_published: true
+    is_published: false
   },
   about: {
     id: 'sec-about-01',
     section_key: 'about',
-    title: 'Decades of Unyielding Craftsmanship and Engineering Integrity',
+    title: 'Craftsmanship and Engineering Integrity',
     subtitle: 'About Mohammad Mahfooz',
-    content: 'Mohammad Mahfooz leads one of the region\'s premier contracting operations, recognized for turning ambitious architectural blueprints into enduring, precision-engineered structures. With hands-on leadership at every stage—from deep foundation geotechnical analysis to structural framing and bespoke luxury finishes—Mohammad Mahfooz guarantees transparency, unbending safety protocols, and rigorous quality benchmarks.',
-    badge_text: 'Contractor Leadership',
-    primary_button_text: 'Our Core Services',
+    content: 'Mohammad Mahfooz leads construction execution focused on structural durability, disciplined site management, and clear client communication from foundation to finishing.',
+    badge_text: 'Leadership & Execution',
+    primary_button_text: 'View Services',
     primary_button_link: '#services',
     secondary_button_text: 'Contact Directly',
     secondary_button_link: '#contact',
@@ -55,39 +55,39 @@ export const INITIAL_SECTIONS: Record<string, WebsiteSection> = {
     secondary_image_url: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80',
     extra_data: {
       philosophy: 'Structural integrity is never a compromise. We build as if our own name is etched into every cubic meter of concrete.',
-      certifications: ['Licensed General Contractor Class A', 'OSHA 30 Certified Supervisor', 'Master Structural Specialist']
+      certifications: ['General Contracting Experience', 'Dedicated Site Supervision', 'Structural Framing & Civil Work']
     },
-    is_published: true
+    is_published: false
   },
   how_we_work: {
     id: 'sec-work-01',
     section_key: 'how_we_work',
-    title: 'A Disciplined, Transparent 4-Stage Construction Protocol',
-    subtitle: 'Our Proven Workflow',
-    content: 'We remove uncertainty from the building process through stringent project management, real-time photographic site updates, and clear milestone checkpoints.',
-    badge_text: 'Engineering Governance',
-    primary_button_text: 'Get an Estimate',
+    title: 'A Disciplined 4-Stage Construction Process',
+    subtitle: 'Our Workflow',
+    content: 'From initial site review and planning to execution and final handover, every project follows structured quality checkpoints and transparent progress updates.',
+    badge_text: 'Project Workflow',
+    primary_button_text: 'Request a Quote',
     primary_button_link: '#quote',
     image_url: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80',
-    is_published: true
+    is_published: false
   }
 };
 
 export const INITIAL_ACHIEVEMENTS: Achievement[] = [
   {
     id: 'ach-01',
-    metric_value: '18+',
-    label: 'Years of Master Leadership',
-    description: 'Over 18 years commanding premier residential and commercial sites.',
+    metric_value: '20+',
+    label: 'Years of Field Leadership',
+    description: 'Over 20 years of hands-on general contracting and structural site supervision.',
     icon_name: 'Award',
     display_order: 1,
     is_published: true
   },
   {
     id: 'ach-02',
-    metric_value: '240+',
+    metric_value: '60+',
     label: 'Completed Projects',
-    description: 'Delivered on schedule and strictly on budget.',
+    description: 'Residential and commercial builds delivered on schedule and within agreed budget.',
     icon_name: 'Building2',
     display_order: 2,
     is_published: true
@@ -96,19 +96,19 @@ export const INITIAL_ACHIEVEMENTS: Achievement[] = [
     id: 'ach-03',
     metric_value: '1.2M+',
     label: 'Square Feet Built',
-    description: 'Encompassing custom luxury villas, office plazas, and industrial facilities.',
+    description: 'Optional metric — review and publish from Admin Dashboard.',
     icon_name: 'Ruler',
     display_order: 3,
-    is_published: true
+    is_published: false
   },
   {
     id: 'ach-04',
     metric_value: '100%',
     label: 'Safety Record Standards',
-    description: 'OSHA compliant, zero structural failures, uncompromising site protocols.',
+    description: 'Optional metric — review and publish from Admin Dashboard.',
     icon_name: 'ShieldCheck',
     display_order: 4,
-    is_published: true
+    is_published: false
   }
 ];
 
@@ -128,13 +128,13 @@ export const INITIAL_SERVICES: Service[] = [
     icon_name: 'Home',
     image_url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
     display_order: 1,
-    is_published: true
+    is_published: false
   },
   {
     id: 'srv-02',
     title: 'Commercial Development & Plazas',
     short_description: 'Corporate headquarters, retail centers, and multi-tenant commercial facilities engineered for longevity.',
-    detailed_description: 'Comprehensive commercial construction adhering to tight deadline controls, strict municipal codes, ADA compliance, and high-efficiency building envelopes.',
+    detailed_description: 'Comprehensive commercial construction adhering to tight deadline controls, municipal building codes, accessibility standards, and high-efficiency building envelopes.',
     features: [
       'Accelerated critical-path scheduling',
       'Commercial curtain wall & facade systems',
@@ -145,7 +145,7 @@ export const INITIAL_SERVICES: Service[] = [
     icon_name: 'Building2',
     image_url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
     display_order: 2,
-    is_published: true
+    is_published: false
   },
   {
     id: 'srv-03',
@@ -162,24 +162,24 @@ export const INITIAL_SERVICES: Service[] = [
     icon_name: 'Hammer',
     image_url: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=900&q=80',
     display_order: 3,
-    is_published: true
+    is_published: false
   },
   {
     id: 'srv-04',
     title: 'Turnkey Construction Management',
     short_description: 'End-to-end owner representation, vendor coordination, cost engineering, and QA inspections.',
-    detailed_description: 'Transparent management with weekly drone inspections, guaranteed maximum price (GMP) contracts, and direct accountability from permit acquisition to key handover.',
+    detailed_description: 'Transparent management with regular inspections, milestone cost control, and direct accountability from planning to key handover.',
     features: [
       'Transparent itemized Bill of Quantities (BOQ)',
       'Subcontractor vetting and compliance auditing',
       'Weekly progress logs and client photo dashboard',
       'Permit expediting and municipal signoffs',
-      'Comprehensive 2-year workmanship warranty'
+      'Milestone-based quality assurance'
     ],
     icon_name: 'ClipboardCheck',
     image_url: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80',
     display_order: 4,
-    is_published: true
+    is_published: false
   }
 ];
 
@@ -196,8 +196,8 @@ export const INITIAL_PROJECTS: Project[] = [
     completion_year: '2025',
     area_sqft: 7800,
     cover_image_url: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
-    is_featured: true,
-    is_published: true,
+    is_featured: false,
+    is_published: false,
     order_index: 1,
     photos: [
       {
@@ -241,8 +241,8 @@ export const INITIAL_PROJECTS: Project[] = [
     completion_year: '2024',
     area_sqft: 34000,
     cover_image_url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80',
-    is_featured: true,
-    is_published: true,
+    is_featured: false,
+    is_published: false,
     order_index: 2,
     photos: [
       {
@@ -277,8 +277,8 @@ export const INITIAL_PROJECTS: Project[] = [
     completion_year: '2024',
     area_sqft: 14500,
     cover_image_url: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80',
-    is_featured: true,
-    is_published: true,
+    is_featured: false,
+    is_published: false,
     order_index: 3,
     photos: [
       {
@@ -314,7 +314,7 @@ export const INITIAL_PROJECTS: Project[] = [
     area_sqft: 5400,
     cover_image_url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
     is_featured: false,
-    is_published: true,
+    is_published: false,
     order_index: 4,
     photos: [
       {
@@ -336,7 +336,7 @@ export const INITIAL_LOCATIONS: ServiceLocation[] = [
     city_name: 'Metropolitan Core & Financial District',
     state_region: 'Central Zone',
     coverage_description: 'High-rise tenant improvements, corporate plazas, and municipal contracting.',
-    is_active: true,
+    is_active: false,
     display_order: 1
   },
   {
@@ -344,7 +344,7 @@ export const INITIAL_LOCATIONS: ServiceLocation[] = [
     city_name: 'West Hills & Private Estates',
     state_region: 'West District',
     coverage_description: 'Custom estate builds, hillside cantilevered villas, and deep foundation engineering.',
-    is_active: true,
+    is_active: false,
     display_order: 2
   },
   {
@@ -352,7 +352,7 @@ export const INITIAL_LOCATIONS: ServiceLocation[] = [
     city_name: 'Northern Technology Corridor',
     state_region: 'North Suburbs',
     coverage_description: 'Commercial facilities, tech office campuses, and warehouse conversions.',
-    is_active: true,
+    is_active: false,
     display_order: 3
   },
   {
@@ -360,7 +360,7 @@ export const INITIAL_LOCATIONS: ServiceLocation[] = [
     city_name: 'South Coastal & Harbor District',
     state_region: 'Coastal Area',
     coverage_description: 'Marine-grade concrete structures, coastal luxury residences, and storm-hardened framing.',
-    is_active: true,
+    is_active: false,
     display_order: 4
   }
 ];
@@ -374,7 +374,7 @@ export const INITIAL_TESTIMONIALS: Testimonial[] = [
     rating: 5,
     review_text: 'Mohammad Mahfooz operates with the rigorous precision of a structural engineer and the aesthetic discretion of a master builder. Our 34,000 sq ft plaza was delivered ahead of schedule and with complete financial transparency.',
     avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-    is_published: true,
+    is_published: false,
     display_order: 1
   },
   {
@@ -385,7 +385,7 @@ export const INITIAL_TESTIMONIALS: Testimonial[] = [
     rating: 5,
     review_text: 'Building our hillside home was structurally daunting until Mohammad took over. His daily photo reports, strict subcontractor quality standards, and deep knowledge of concrete cantilevers resulted in a masterpiece.',
     avatar_url: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80',
-    is_published: true,
+    is_published: false,
     display_order: 2
   },
   {
@@ -396,7 +396,7 @@ export const INITIAL_TESTIMONIALS: Testimonial[] = [
     rating: 5,
     review_text: 'Preserving century-old brickwork while installing steel moment frames requires exceptional technical acumen. Mahfooz anticipated complications before they surfaced and saved us tens of thousands in contingencies.',
     avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-    is_published: true,
+    is_published: false,
     display_order: 3
   }
 ];

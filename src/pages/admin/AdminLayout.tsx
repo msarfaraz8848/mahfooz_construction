@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { ToastContainer } from '../../components/common/Toast';
+import { BackButton } from '../../components/common/BackButton';
 
 export type AdminTab =
   | 'overview'
@@ -42,6 +43,7 @@ interface AdminLayoutProps {
   currentTab: AdminTab;
   onTabChange: (tab: AdminTab) => void;
   onNavigateHome: () => void;
+  onBack: () => void;
   children: React.ReactNode;
 }
 
@@ -49,6 +51,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   currentTab,
   onTabChange,
   onNavigateHome,
+  onBack,
   children
 }) => {
   const { user, signOut, isSupabaseLive } = useAuth();
@@ -116,9 +119,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
             isSupabaseLive
               ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-              : 'bg-gold-500/10 text-gold-400 border border-gold-500/30'
+              : 'bg-red-500/10 text-red-400 border border-red-500/30'
           }`}>
-            {isSupabaseLive ? 'Supabase Live' : 'Local Persistence'}
+            {isSupabaseLive ? 'Supabase Live' : 'Not Connected'}
           </span>
         </div>
 
@@ -162,7 +165,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 MM
               </div>
               <div className="truncate max-w-[130px]">
-                <p className="text-xs font-bold text-white truncate">Mohammad Mahfooz</p>
+                <p className="text-xs font-bold text-white truncate">{user?.full_name || 'Administrator'}</p>
                 <p className="text-[10px] text-gold-400 truncate">{user?.email}</p>
               </div>
             </div>
@@ -189,17 +192,19 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header bar */}
-        <header className="h-16 bg-dark-900 border-b border-dark-800 px-4 sm:px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <header className="h-16 bg-dark-900 border-b border-dark-800 px-3 sm:px-6 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {/* Mobile hamburger */}
             <button
+              type="button"
               onClick={() => setMobileSidebarOpen(true)}
-              className="p-2 text-slate-300 hover:text-white lg:hidden rounded-lg hover:bg-dark-800"
+              className="p-2 text-slate-300 hover:text-white lg:hidden rounded-lg hover:bg-dark-800 shrink-0"
               aria-label="Open sidebar"
             >
               <Menu className="w-5 h-5 text-gold-400" />
             </button>
-            <h1 className="text-base sm:text-lg font-bold font-display text-white capitalize">
+            <BackButton onClick={onBack} />
+            <h1 className="text-sm sm:text-lg font-bold font-display text-white capitalize truncate min-w-0">
               {menuItems.find((m) => m.id === currentTab)?.label || 'Dashboard'}
             </h1>
           </div>

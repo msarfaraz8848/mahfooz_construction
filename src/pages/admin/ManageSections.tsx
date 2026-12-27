@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
 import { WebsiteSection } from '../../types';
 import { ImageUploadModal } from '../../components/common/ImageUploadModal';
@@ -38,6 +38,16 @@ export const ManageSections: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [imageModalOpen, setImageModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sections[selectedKey] && sectionKeys.length > 0) {
+      setSelectedKey(sectionKeys[0]);
+      return;
+    }
+    if (!isEditing && sections[selectedKey]) {
+      setFormData(sections[selectedKey]);
+    }
+  }, [sections, selectedKey, sectionKeys, isEditing]);
 
   const handleSelectSection = (key: string) => {
     setSelectedKey(key);

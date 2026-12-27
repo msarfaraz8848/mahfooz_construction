@@ -80,6 +80,7 @@ export const ManageServices: React.FC = () => {
         .map((f) => f.trim())
         .filter((f) => f.length > 0);
 
+      const existing = editingId ? services.find((item) => item.id === editingId) : undefined;
       const payload = {
         title: title.trim(),
         short_description: shortDescription.trim(),
@@ -87,7 +88,7 @@ export const ManageServices: React.FC = () => {
         features,
         icon_name: iconName,
         image_url: imageUrl || undefined,
-        display_order: 0,
+        display_order: existing?.display_order ?? services.length + 1,
         is_published: isPublished
       };
 
