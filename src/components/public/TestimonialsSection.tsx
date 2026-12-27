@@ -7,8 +7,6 @@ export const TestimonialsSection: React.FC = () => {
 
   const publishedTestimonials = testimonials.filter((t) => t.is_published);
 
-  if (publishedTestimonials.length === 0) return null;
-
   return (
     <section id="testimonials" className="py-24 bg-dark-950 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -27,6 +25,15 @@ export const TestimonialsSection: React.FC = () => {
         </div>
 
         {/* Testimonials Grid */}
+        {publishedTestimonials.length === 0 ? (
+          <div className="text-center py-16 bg-dark-900 rounded-2xl border border-dark-800 max-w-2xl mx-auto">
+            <MessageSquare className="w-10 h-10 text-gold-400 mx-auto mb-3" />
+            <h3 className="text-base font-semibold text-slate-200 font-display">Client Reviews Coming Soon</h3>
+            <p className="text-xs text-slate-400 mt-1.5">
+              Verified client testimonials published in the Admin Dashboard will be featured here.
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {publishedTestimonials.map((item) => (
             <div
@@ -90,6 +97,7 @@ export const TestimonialsSection: React.FC = () => {
             </div>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

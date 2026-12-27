@@ -150,10 +150,44 @@ export const apiService = {
 
   async updateSection(sectionKey: string, payload: Partial<WebsiteSection>): Promise<WebsiteSection> {
     if (isSupabaseConfigured() && supabase) {
+      const { id: _ignoredId, ...cleanPayload } = payload;
+      const timestamp = new Date().toISOString();
+
+      const { data: existing, error: fetchError } = await supabase
+        .from('website_sections')
+        .select('id')
+        .eq('section_key', sectionKey)
+        .maybeSingle();
+
+      if (fetchError) throw fetchError;
+
+      if (existing) {
+        const { data, error } = await supabase
+          .from('website_sections')
+          .update({ ...cleanPayload, updated_at: timestamp })
+          .eq('section_key', sectionKey)
+          .select()
+          .single();
+        if (error) throw error;
+        return data as WebsiteSection;
+      }
+
+      const defaultTitle =
+        sectionKey === 'about'
+          ? 'Craftsmanship and Engineering Integrity'
+          : sectionKey === 'hero'
+            ? 'Engineered Precision. Built for Generations.'
+            : sectionKey.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
       const { data, error } = await supabase
         .from('website_sections')
-        .update({ ...payload, updated_at: new Date().toISOString() })
-        .eq('section_key', sectionKey)
+        .insert([{
+          section_key: sectionKey,
+          title: cleanPayload.title || defaultTitle,
+          ...cleanPayload,
+          is_published: cleanPayload.is_published ?? true,
+          updated_at: timestamp
+        }])
         .select()
         .single();
       if (error) throw error;
@@ -195,7 +229,10 @@ export const apiService = {
       }
     }
 
-    const projects = getLocal<Project[]>(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
+    const projects = getLocal<Project[]>(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS).map((p) => ({
+      ...p,
+      photos: (p.photos || []).slice().sort((a, b) => a.display_order - b.display_order)
+    }));
     if (includeUnpublished) return projects;
     return projects.filter(p => p.is_published);
   },
@@ -299,12 +336,15 @@ export const apiService = {
     };
 
     if (isSupabaseConfigured() && supabase) {
-      const { count } = await supabase
+      const { data: lastPhoto } = await supabase
         .from('project_photos')
-        .select('id', { count: 'exact', head: true })
-        .eq('project_id', projectId);
+        .select('display_order')
+        .eq('project_id', projectId)
+        .order('display_order', { ascending: false })
+        .limit(1);
 
-      newPhoto.display_order = (count ?? 0) + 1;
+      const maxOrder = lastPhoto && lastPhoto.length > 0 ? Number(lastPhoto[0].display_order) || 0 : 0;
+      newPhoto.display_order = maxOrder + 1;
 
       if (newPhoto.is_cover) {
         const { error: unsetErr } = await supabase
@@ -420,19 +460,44 @@ export const apiService = {
         .eq('project_id', projectId);
       if (error) throw error;
 
-      if (targetPhoto?.is_cover) {
-        const { data: remaining } = await supabase
-          .from('project_photos')
-          .select('*')
-          .eq('project_id', projectId)
-          .order('display_order', { ascending: true })
-          .limit(1);
+      const { data: remaining } = await supabase
+        .from('project_photos')
+        .select('*')
+        .eq('project_id', projectId)
+        .order('display_order', { ascending: true });
 
-        if (remaining && remaining.length > 0) {
-          await supabase.from('project_photos').update({ is_cover: true }).eq('id', remaining[0].id);
+      const remainingList = remaining || [];
+
+      if (remainingList.length > 0) {
+        // Re-normalize sequential display_order after deletion
+        await Promise.all(
+          remainingList.map((item: any, idx: number) => {
+            const desiredOrder = idx + 1;
+            if (item.display_order === desiredOrder) return Promise.resolve();
+            return supabase!
+              .from('project_photos')
+              .update({ display_order: desiredOrder })
+              .eq('id', item.id)
+              .eq('project_id', projectId);
+          })
+        );
+      }
+
+      if (targetPhoto?.is_cover) {
+        if (remainingList.length > 0) {
+          await supabase
+            .from('project_photos')
+            .update({ is_cover: true })
+            .eq('id', remainingList[0].id)
+            .eq('project_id', projectId);
           await supabase
             .from('projects')
-            .update({ cover_image_url: remaining[0].image_url, updated_at: new Date().toISOString() })
+            .update({ cover_image_url: remainingList[0].image_url, updated_at: new Date().toISOString() })
+            .eq('id', projectId);
+        } else {
+          await supabase
+            .from('projects')
+            .update({ cover_image_url: '', updated_at: new Date().toISOString() })
             .eq('id', projectId);
         }
       }
@@ -443,10 +508,17 @@ export const apiService = {
     const project = list.find(p => p.id === projectId);
     if (project && project.photos) {
       const removed = project.photos.find(p => p.id === photoId);
-      project.photos = project.photos.filter(p => p.id !== photoId);
-      if (removed && (removed.is_cover || project.cover_image_url === removed.image_url) && project.photos.length > 0) {
-        project.photos[0].is_cover = true;
-        project.cover_image_url = project.photos[0].image_url;
+      project.photos = project.photos
+        .filter(p => p.id !== photoId)
+        .sort((a, b) => a.display_order - b.display_order)
+        .map((photo, idx) => ({ ...photo, display_order: idx + 1 }));
+      if (removed && (removed.is_cover || project.cover_image_url === removed.image_url)) {
+        if (project.photos.length > 0) {
+          project.photos[0].is_cover = true;
+          project.cover_image_url = project.photos[0].image_url;
+        } else {
+          project.cover_image_url = '';
+        }
       }
       project.updated_at = new Date().toISOString();
       setLocal(STORAGE_KEYS.PROJECTS, list);
@@ -490,6 +562,44 @@ export const apiService = {
       });
       p.cover_image_url = targetPhoto.image_url;
       p.updated_at = new Date().toISOString();
+      setLocal(STORAGE_KEYS.PROJECTS, list);
+    }
+  },
+
+  async reorderProjectPhotos(projectId: string, orderedPhotoIds: string[]): Promise<void> {
+    if (orderedPhotoIds.length === 0) return;
+
+    if (isSupabaseConfigured() && supabase) {
+      const updates = orderedPhotoIds.map((photoId, idx) =>
+        supabase!
+          .from('project_photos')
+          .update({ display_order: idx + 1 })
+          .eq('id', photoId)
+          .eq('project_id', projectId)
+      );
+
+      const results = await Promise.all(updates);
+      const firstError = results.find((res) => res.error)?.error;
+      if (firstError) throw firstError;
+
+      await supabase
+        .from('projects')
+        .update({ updated_at: new Date().toISOString() })
+        .eq('id', projectId);
+      return;
+    }
+
+    const list = getLocal<Project[]>(STORAGE_KEYS.PROJECTS, INITIAL_PROJECTS);
+    const project = list.find(item => item.id === projectId);
+    if (project && project.photos) {
+      const orderMap = new Map(orderedPhotoIds.map((id, idx) => [id, idx + 1]));
+      project.photos = project.photos
+        .map((photo) => ({
+          ...photo,
+          display_order: orderMap.get(photo.id) ?? photo.display_order
+        }))
+        .sort((a, b) => a.display_order - b.display_order);
+      project.updated_at = new Date().toISOString();
       setLocal(STORAGE_KEYS.PROJECTS, list);
     }
   },

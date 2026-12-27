@@ -17,8 +17,6 @@ export const AchievementsSection: React.FC = () => {
 
   const publishedAchievements = achievements.filter((a) => a.is_published);
 
-  if (publishedAchievements.length === 0) return null;
-
   const gridColsClass =
     publishedAchievements.length === 1
       ? 'grid-cols-1 max-w-md mx-auto'
@@ -31,6 +29,15 @@ export const AchievementsSection: React.FC = () => {
   return (
     <section id="achievements" className="py-20 bg-dark-900 border-t border-b border-dark-800 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {publishedAchievements.length === 0 ? (
+          <div className="bg-dark-950 border border-dark-800 rounded-2xl p-10 text-center max-w-2xl mx-auto">
+            <Trophy className="w-10 h-10 text-gold-400 mx-auto mb-3" />
+            <h3 className="text-base font-bold text-white font-display">Experience & Milestones</h3>
+            <p className="text-xs text-slate-400 mt-1.5">
+              Experience highlights and key achievements can be published from the Admin Dashboard.
+            </p>
+          </div>
+        ) : (
         <div className={`grid ${gridColsClass} gap-6`}>
           {publishedAchievements.map((item) => (
             <div
@@ -60,6 +67,7 @@ export const AchievementsSection: React.FC = () => {
             </div>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

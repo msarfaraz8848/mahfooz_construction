@@ -47,7 +47,8 @@ export async function uploadImageToStorage(file: File, folder: string = 'uploads
 
   if (supabase && isSupabaseConfigured()) {
     const cleanFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-    const filePath = `${folder}/${Date.now()}-${cleanFileName}`;
+    const uniqueSuffix = Math.random().toString(36).slice(2, 8);
+    const filePath = `${folder}/${Date.now()}-${uniqueSuffix}-${cleanFileName}`;
 
     const { error: uploadError } = await supabase.storage
       .from('contractor-media')

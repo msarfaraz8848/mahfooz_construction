@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
 import { Camera, ZoomIn, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -31,7 +31,7 @@ export const GallerySection: React.FC = () => {
             altText: photo.alt_text
           });
         });
-      } else {
+      } else if (project.cover_image_url) {
         allGalleryPhotos.push({
           id: project.id,
           projectTitle: project.title,
@@ -44,19 +44,28 @@ export const GallerySection: React.FC = () => {
 
   const activePhoto = selectedImageIndex !== null ? allGalleryPhotos[selectedImageIndex] : null;
 
-  if (allGalleryPhotos.length === 0) return null;
+  const handleNext = useCallback(() => {
+    if (allGalleryPhotos.length === 0) return;
+    setSelectedImageIndex((prev) => (prev !== null ? (prev + 1) % allGalleryPhotos.length : null));
+  }, [allGalleryPhotos.length]);
 
-  const handleNext = () => {
-    if (selectedImageIndex !== null) {
-      setSelectedImageIndex((selectedImageIndex + 1) % allGalleryPhotos.length);
-    }
-  };
+  const handlePrev = useCallback(() => {
+    if (allGalleryPhotos.length === 0) return;
+    setSelectedImageIndex((prev) =>
+      prev !== null ? (prev - 1 + allGalleryPhotos.length) % allGalleryPhotos.length : null
+    );
+  }, [allGalleryPhotos.length]);
 
-  const handlePrev = () => {
-    if (selectedImageIndex !== null) {
-      setSelectedImageIndex((selectedImageIndex - 1 + allGalleryPhotos.length) % allGalleryPhotos.length);
-    }
-  };
+  useEffect(() => {
+    if (selectedImageIndex === null) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedImageIndex(null);
+      if (e.key === 'ArrowRight') handleNext();
+      if (e.key === 'ArrowLeft') handlePrev();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedImageIndex, handleNext, handlePrev]);
 
   return (
     <section id="gallery" className="py-24 bg-dark-950 relative">
@@ -76,6 +85,15 @@ export const GallerySection: React.FC = () => {
         </div>
 
         {/* Photo Gallery Grid */}
+        {allGalleryPhotos.length === 0 ? (
+          <div className="text-center py-16 bg-dark-900 rounded-2xl border border-dark-800 max-w-2xl mx-auto">
+            <Camera className="w-10 h-10 text-gold-400 mx-auto mb-3" />
+            <h3 className="text-base font-semibold text-slate-200 font-display">Gallery Photos Coming Soon</h3>
+            <p className="text-xs text-slate-400 mt-1.5">
+              Project photographs uploaded through the Admin Dashboard will appear here automatically.
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {allGalleryPhotos.map((item, idx) => (
             <div
@@ -107,6 +125,7 @@ export const GallerySection: React.FC = () => {
             </div>
           ))}
         </div>
+        )}
       </div>
 
       {/* Lightbox Modal */}
@@ -117,7 +136,11 @@ export const GallerySection: React.FC = () => {
         >
           {/* Close button */}
           <button
-            onClick={() => setSelectedImageIndex(null)}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedImageIndex(null);
+            }}
             className="absolute top-5 right-5 p-3 rounded-full bg-dark-900 border border-dark-700 text-slate-300 hover:text-white hover:border-gold-500 transition-colors z-50"
             aria-label="Close Lightbox"
           >
@@ -128,6 +151,7 @@ export const GallerySection: React.FC = () => {
           {allGalleryPhotos.length > 1 && (
             <>
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handlePrev();
@@ -138,6 +162,7 @@ export const GallerySection: React.FC = () => {
                 <ChevronLeft className="w-6 h-6" />
               </button>
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleNext();

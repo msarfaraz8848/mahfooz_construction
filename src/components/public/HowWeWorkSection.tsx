@@ -1,5 +1,6 @@
 import React from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
+import { scrollToSection } from '../../lib/scroll';
 import { ClipboardCheck, FileCheck, HardHat, Key, ArrowRight, Shield } from 'lucide-react';
 
 export const HowWeWorkSection: React.FC = () => {
@@ -98,6 +99,11 @@ export const HowWeWorkSection: React.FC = () => {
           </div>
           <a
             href={workSection.primary_button_link || '#quote'}
+            onClick={(e) => {
+              if (scrollToSection(workSection.primary_button_link || '#quote')) {
+                e.preventDefault();
+              }
+            }}
             className="px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-xs uppercase tracking-wider shrink-0 transition-all shadow-md shadow-gold-500/20 flex items-center gap-2"
           >
             <span>{workSection.primary_button_text || 'Start Feasibility Inquiry'}</span>

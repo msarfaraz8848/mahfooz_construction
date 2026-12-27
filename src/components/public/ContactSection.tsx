@@ -1,5 +1,6 @@
 import React from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
+import { scrollToSection } from '../../lib/scroll';
 import { Phone, Mail, MapPin, Clock, MessageSquare, ArrowUpRight, Compass } from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
@@ -7,6 +8,10 @@ export const ContactSection: React.FC = () => {
 
   const cleanPhone = settings.phone ? settings.phone.replace(/[^0-9+]/g, '') : '';
   const cleanWhatsApp = settings.whatsapp ? settings.whatsapp.replace(/[^0-9]/g, '') : '';
+
+  const handleQuoteClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (scrollToSection('#quote')) e.preventDefault();
+  };
 
   return (
     <section id="contact" className="py-24 bg-dark-950 border-t border-dark-800 relative">
@@ -62,6 +67,7 @@ export const ContactSection: React.FC = () => {
             ) : (
               <a
                 href="#quote"
+                onClick={handleQuoteClick}
                 className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 hover:text-gold-300 uppercase tracking-wider"
               >
                 <span>Request Callback</span>
@@ -98,6 +104,7 @@ export const ContactSection: React.FC = () => {
             ) : (
               <a
                 href="#quote"
+                onClick={handleQuoteClick}
                 className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-gold-300 uppercase tracking-wider"
               >
                 <span>Submit Inquiry</span>
@@ -141,6 +148,7 @@ export const ContactSection: React.FC = () => {
             ) : (
               <a
                 href="#quote"
+                onClick={handleQuoteClick}
                 className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-400 hover:text-gold-300 uppercase tracking-wider"
               >
                 <span>Send Project Details</span>

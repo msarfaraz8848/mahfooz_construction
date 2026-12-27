@@ -439,11 +439,17 @@ export const ManageProjects: React.FC<ManageProjectsProps> = ({ onNavigateToPhot
                   className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:bg-dark-850/60 transition-colors"
                 >
                   <div className="flex items-start gap-4">
-                    <img
-                      src={p.cover_image_url}
-                      alt={p.title}
-                      className="w-24 h-20 rounded-xl object-cover shrink-0 border border-dark-700 bg-black"
-                    />
+                    {p.cover_image_url ? (
+                      <img
+                        src={p.cover_image_url}
+                        alt={p.title}
+                        className="w-24 h-20 rounded-xl object-cover shrink-0 border border-dark-700 bg-black"
+                      />
+                    ) : (
+                      <div className="w-24 h-20 rounded-xl shrink-0 border border-dark-700 bg-dark-950 flex items-center justify-center text-slate-600">
+                        <Camera className="w-6 h-6" />
+                      </div>
+                    )}
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-dark-950 border border-gold-500/30 text-gold-400">

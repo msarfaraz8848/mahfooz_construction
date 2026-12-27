@@ -1,5 +1,6 @@
 import React from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
+import { scrollToSection } from '../../lib/scroll';
 import { Compass, Phone, Mail, MapPin, Clock, Lock, ArrowUp } from 'lucide-react';
 
 interface FooterProps {
@@ -14,6 +15,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateLogin }) => {
   };
 
   const cleanPhone = settings.phone ? settings.phone.replace(/[^0-9+]/g, '') : '';
+
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (scrollToSection(href)) {
+      e.preventDefault();
+    }
+  };
 
   return (
     <footer className="bg-dark-950 border-t border-dark-800 text-slate-400 text-sm relative">
@@ -56,10 +63,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateLogin }) => {
               Core Capabilities
             </h4>
             <ul className="space-y-2 text-xs">
-              {services.slice(0, 5).map((srv) => (
+              {services.filter((s) => s.is_published).slice(0, 5).map((srv) => (
                 <li key={srv.id}>
                   <a
                     href="#services"
+                    onClick={(e) => handleAnchorClick(e, '#services')}
                     className="hover:text-gold-400 transition-colors flex items-center gap-2 group"
                   >
                     <span className="w-1 h-1 rounded-full bg-slate-600 group-hover:bg-gold-400 transition-colors"></span>
@@ -76,13 +84,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateLogin }) => {
               Navigation
             </h4>
             <ul className="space-y-2 text-xs">
-              <li><a href="#about" className="hover:text-gold-400 transition-colors">About Mohammad Mahfooz</a></li>
-              <li><a href="#projects" className="hover:text-gold-400 transition-colors">Completed Projects</a></li>
-              <li><a href="#gallery" className="hover:text-gold-400 transition-colors">Architectural Gallery</a></li>
-              <li><a href="#achievements" className="hover:text-gold-400 transition-colors">Experience & Achievements</a></li>
-              <li><a href="#locations" className="hover:text-gold-400 transition-colors">Service Locations</a></li>
-              <li><a href="#testimonials" className="hover:text-gold-400 transition-colors">Client Testimonials</a></li>
-              <li><a href="#quote" className="hover:text-gold-400 transition-colors text-gold-400 font-medium">Request a Quote</a></li>
+              <li><a href="#about" onClick={(e) => handleAnchorClick(e, '#about')} className="hover:text-gold-400 transition-colors">About Mohammad Mahfooz</a></li>
+              <li><a href="#projects" onClick={(e) => handleAnchorClick(e, '#projects')} className="hover:text-gold-400 transition-colors">Completed Projects</a></li>
+              <li><a href="#gallery" onClick={(e) => handleAnchorClick(e, '#gallery')} className="hover:text-gold-400 transition-colors">Architectural Gallery</a></li>
+              <li><a href="#achievements" onClick={(e) => handleAnchorClick(e, '#achievements')} className="hover:text-gold-400 transition-colors">Experience & Achievements</a></li>
+              <li><a href="#locations" onClick={(e) => handleAnchorClick(e, '#locations')} className="hover:text-gold-400 transition-colors">Service Locations</a></li>
+              <li><a href="#testimonials" onClick={(e) => handleAnchorClick(e, '#testimonials')} className="hover:text-gold-400 transition-colors">Client Testimonials</a></li>
+              <li><a href="#quote" onClick={(e) => handleAnchorClick(e, '#quote')} className="hover:text-gold-400 transition-colors text-gold-400 font-medium">Request a Quote</a></li>
             </ul>
           </div>
 
@@ -138,6 +146,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateLogin }) => {
           <div className="flex items-center gap-6">
             {/* Discreet Admin Login Link */}
             <button
+              type="button"
               onClick={onNavigateLogin}
               className="flex items-center gap-1.5 text-slate-600 hover:text-gold-400 transition-colors group text-[11px]"
               title="Secure Administrator Access"
@@ -148,9 +157,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateLogin }) => {
 
             {/* Back to top */}
             <button
+              type="button"
               onClick={scrollToTop}
               className="p-2 rounded-lg bg-dark-900 border border-dark-800 hover:border-gold-500/40 text-slate-400 hover:text-gold-400 transition-all"
               aria-label="Scroll to top"
+              title="Scroll to top"
             >
               <ArrowUp className="w-4 h-4" />
             </button>

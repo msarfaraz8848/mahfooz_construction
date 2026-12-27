@@ -1,5 +1,6 @@
 import React from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
+import { scrollToSection } from '../../lib/scroll';
 import { 
   Home, 
   Building2, 
@@ -29,8 +30,6 @@ export const ServicesSection: React.FC = () => {
 
   const publishedServices = services.filter(s => s.is_published);
 
-  if (publishedServices.length === 0) return null;
-
   return (
     <section id="services" className="py-24 bg-dark-950 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -49,6 +48,25 @@ export const ServicesSection: React.FC = () => {
         </div>
 
         {/* Services Grid */}
+        {publishedServices.length === 0 ? (
+          <div className="text-center py-16 bg-dark-900 rounded-2xl border border-dark-800 max-w-2xl mx-auto">
+            <Wrench className="w-10 h-10 text-gold-400 mx-auto mb-3" />
+            <h3 className="text-base font-semibold text-slate-200 font-display">Services Being Updated</h3>
+            <p className="text-xs text-slate-400 mt-1.5">
+              Please request a quote or contact us directly to discuss your residential, commercial, or renovation requirements.
+            </p>
+            <a
+              href="#quote"
+              onClick={(e) => {
+                if (scrollToSection('#quote')) e.preventDefault();
+              }}
+              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-dark-950 text-xs font-bold uppercase tracking-wider transition-all"
+            >
+              <span>Request an Estimate</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {publishedServices.map((service) => (
             <div
@@ -115,6 +133,9 @@ export const ServicesSection: React.FC = () => {
                 <div className="pt-4 border-t border-dark-800">
                   <a
                     href="#quote"
+                    onClick={(e) => {
+                      if (scrollToSection('#quote')) e.preventDefault();
+                    }}
                     className="inline-flex items-center gap-2 text-xs font-bold text-gold-400 hover:text-gold-300 uppercase tracking-wider group-hover:translate-x-1 transition-all"
                   >
                     <span>Request Estimate for this Service</span>
@@ -125,6 +146,7 @@ export const ServicesSection: React.FC = () => {
             </div>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

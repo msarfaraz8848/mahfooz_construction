@@ -9,7 +9,7 @@ export const ProjectsSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const categories = ['All', 'Residential', 'Commercial', 'Renovation', 'Other'];
+  const categories = ['All', 'Residential', 'Commercial', 'Renovation', 'Industrial', 'Other'];
 
   const publishedProjects = projects.filter((p) => p.is_published);
 
@@ -38,6 +38,7 @@ export const ProjectsSection: React.FC = () => {
         <div className="flex flex-wrap items-center justify-center gap-2.5 mb-14">
           {categories.map((category) => (
             <button
+              type="button"
               key={category}
               onClick={() => setActiveCategory(category)}
               className={`px-5 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-200 ${
@@ -61,7 +62,7 @@ export const ProjectsSection: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredProjects.map((project) => {
-              const photoCount = (project.photos?.length || 1);
+              const photoCount = project.photos?.length || (project.cover_image_url ? 1 : 0);
 
               return (
                 <div
@@ -71,11 +72,17 @@ export const ProjectsSection: React.FC = () => {
                 >
                   {/* Project Image */}
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-black">
-                    <img
-                      src={project.cover_image_url}
-                      alt={project.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-95"
-                    />
+                    {project.cover_image_url ? (
+                      <img
+                        src={project.cover_image_url}
+                        alt={project.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-95"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-dark-950 text-slate-600">
+                        <Building className="w-10 h-10" />
+                      </div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-transparent to-transparent opacity-80" />
 
                     {/* Category Badge */}

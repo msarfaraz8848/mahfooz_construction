@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Project } from '../../types';
 import { Modal } from '../common/Modal';
-import { MapPin, Calendar, Maximize2, Tag, ChevronLeft, ChevronRight, User } from 'lucide-react';
+import { scrollToSection } from '../../lib/scroll';
+import { MapPin, Calendar, Maximize2, Tag, ChevronLeft, ChevronRight, User, Image as ImageIcon } from 'lucide-react';
 
 interface ProjectDetailModalProps {
   project: Project | null;
@@ -11,37 +12,69 @@ interface ProjectDetailModalProps {
 export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project, onClose }) => {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
+  const photos = project
+    ? project.photos && project.photos.length > 0
+      ? project.photos
+      : project.cover_image_url
+        ? [{ id: 'cover', project_id: project.id, image_url: project.cover_image_url, is_cover: true, display_order: 1 }]
+        : []
+    : [];
+
+  useEffect(() => {
+    if (!project) return;
+    const coverIdx = photos.findIndex((ph) => ph.is_cover);
+    setActivePhotoIndex(coverIdx >= 0 ? coverIdx : 0);
+    // Reset whenever a different project is opened or its photo list changes length/order
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project?.id, photos.length]);
+
+  const handleNextPhoto = useCallback(() => {
+    if (photos.length <= 1) return;
+    setActivePhotoIndex((prev) => (prev + 1) % photos.length);
+  }, [photos.length]);
+
+  const handlePrevPhoto = useCallback(() => {
+    if (photos.length <= 1) return;
+    setActivePhotoIndex((prev) => (prev - 1 + photos.length) % photos.length);
+  }, [photos.length]);
+
+  useEffect(() => {
+    if (!project || photos.length <= 1) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') handleNextPhoto();
+      if (e.key === 'ArrowLeft') handlePrevPhoto();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [project, photos.length, handleNextPhoto, handlePrevPhoto]);
+
   if (!project) return null;
 
-  const photos = project.photos && project.photos.length > 0
-    ? project.photos
-    : [{ id: 'cover', project_id: project.id, image_url: project.cover_image_url, is_cover: true, display_order: 1 }];
-
   const currentPhoto = photos[activePhotoIndex] || photos[0];
-
-  const handleNextPhoto = () => {
-    setActivePhotoIndex((prev) => (prev + 1) % photos.length);
-  };
-
-  const handlePrevPhoto = () => {
-    setActivePhotoIndex((prev) => (prev - 1 + photos.length) % photos.length);
-  };
 
   return (
     <Modal isOpen={!!project} onClose={onClose} title={project.title} maxWidth="4xl">
       <div className="space-y-6">
         {/* Main Photo Viewer */}
-        <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black/90 border border-dark-700 shadow-2xl">
-          <img
-            src={currentPhoto.image_url}
-            alt={currentPhoto.alt_text || project.title}
-            className="w-full h-full object-contain"
-          />
+        <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black/90 border border-dark-700 shadow-2xl flex items-center justify-center">
+          {currentPhoto?.image_url ? (
+            <img
+              src={currentPhoto.image_url}
+              alt={currentPhoto.alt_text || project.title}
+              className="w-full h-full object-contain"
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center text-slate-600">
+              <ImageIcon className="w-12 h-12 mb-2" />
+              <span className="text-xs">No project photos uploaded yet.</span>
+            </div>
+          )}
 
           {/* Navigation Arrows if multiple photos */}
           {photos.length > 1 && (
             <>
               <button
+                type="button"
                 onClick={handlePrevPhoto}
                 className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-dark-950/80 hover:bg-gold-500 hover:text-dark-950 text-white transition-colors border border-dark-700"
                 aria-label="Previous photograph"
@@ -49,6 +82,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
+                type="button"
                 onClick={handleNextPhoto}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-dark-950/80 hover:bg-gold-500 hover:text-dark-950 text-white transition-colors border border-dark-700"
                 aria-label="Next photograph"
@@ -59,7 +93,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
           )}
 
           {/* Photo Caption Badge */}
-          {currentPhoto.caption && (
+          {currentPhoto?.caption && (
             <div className="absolute bottom-3 left-3 right-3 p-3 rounded-lg bg-dark-950/90 border border-dark-700 backdrop-blur-md text-xs text-slate-200">
               {currentPhoto.caption}
             </div>
@@ -71,6 +105,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
           <div className="flex items-center gap-3 overflow-x-auto pb-2">
             {photos.map((photo, idx) => (
               <button
+                type="button"
                 key={photo.id}
                 onClick={() => setActivePhotoIndex(idx)}
                 className={`relative w-20 h-14 rounded-lg overflow-hidden shrink-0 border-2 transition-all ${
@@ -145,12 +180,16 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
         <div className="pt-4 border-t border-dark-800 flex items-center justify-between">
           <a
             href="#quote"
-            onClick={onClose}
+            onClick={(e) => {
+              onClose();
+              if (scrollToSection('#quote')) e.preventDefault();
+            }}
             className="px-6 py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-dark-950 text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-gold-500/20"
           >
             Inquire About Similar Build
           </a>
           <button
+            type="button"
             onClick={onClose}
             className="px-4 py-2.5 rounded-lg border border-dark-700 hover:bg-dark-800 text-slate-300 text-xs font-medium transition-colors"
           >

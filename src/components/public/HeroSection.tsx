@@ -1,5 +1,6 @@
 import React from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
+import { scrollToSection } from '../../lib/scroll';
 import { ArrowRight, ShieldCheck, CheckCircle2, Building, HardHat } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
@@ -23,11 +24,13 @@ export const HeroSection: React.FC = () => {
     <section id="home" className="relative min-h-[92vh] flex items-center pt-24 pb-16 overflow-hidden">
       {/* Background Image with Dark Vignette & Gold Atmospheric Glow */}
       <div className="absolute inset-0 z-0">
-        <img
-          src={hero.image_url}
-          alt="Luxury Construction & Contracting"
-          className="w-full h-full object-cover object-center brightness-50 contrast-110 scale-105 transform animate-fade-in"
-        />
+        {hero.image_url && (
+          <img
+            src={hero.image_url}
+            alt="Luxury Construction & Contracting"
+            className="w-full h-full object-cover object-center brightness-50 contrast-110 scale-105 transform animate-fade-in"
+          />
+        )}
         {/* Gradients to blend seamlessly into Obsidian Black */}
         <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/75 to-dark-950/40" />
         <div className="absolute inset-0 bg-gradient-to-r from-dark-950/95 via-dark-950/60 to-transparent" />
@@ -65,6 +68,11 @@ export const HeroSection: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-4">
             <a
               href={hero.secondary_button_link || '#quote'}
+              onClick={(e) => {
+                if (scrollToSection(hero.secondary_button_link || '#quote')) {
+                  e.preventDefault();
+                }
+              }}
               className="px-8 py-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-3 transition-all shadow-xl shadow-gold-500/20 hover:shadow-gold-500/40 group active:scale-95"
             >
               <span>{hero.secondary_button_text || 'Request an Accurate Quote'}</span>
@@ -73,6 +81,11 @@ export const HeroSection: React.FC = () => {
 
             <a
               href={hero.primary_button_link || '#projects'}
+              onClick={(e) => {
+                if (scrollToSection(hero.primary_button_link || '#projects')) {
+                  e.preventDefault();
+                }
+              }}
               className="px-8 py-4 rounded-xl bg-dark-900/80 hover:bg-dark-800 text-slate-100 hover:text-gold-300 font-semibold text-sm uppercase tracking-wider border border-slate-700 hover:border-gold-500/40 flex items-center justify-center gap-2 backdrop-blur-sm transition-all"
             >
               <Building className="w-4 h-4 text-gold-400" />

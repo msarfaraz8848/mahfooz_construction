@@ -1,13 +1,42 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
-import { CheckCircle2, Shield, Compass, ArrowUpRight } from 'lucide-react';
+import { scrollToSection } from '../../lib/scroll';
+import { CheckCircle2, Shield, Compass, ArrowUpRight, User } from 'lucide-react';
 
 export const AboutSection: React.FC = () => {
   const { sections } = useWebsiteData();
-  if (!sections.about || !sections.about.is_published) return null;
+  const [imageError, setImageError] = useState(false);
 
-  const about = sections.about;
+  const about = sections.about || {
+    title: 'Craftsmanship and Engineering Integrity',
+    subtitle: 'About Mohammad Mahfooz',
+    content:
+      'Mohammad Mahfooz leads construction execution focused on structural durability, disciplined site management, and clear client communication from foundation to finishing.',
+    badge_text: 'Contractor Leadership',
+    primary_button_text: 'View Our Capabilities',
+    primary_button_link: '#services',
+    secondary_button_text: 'Direct Inquiries',
+    secondary_button_link: '#contact',
+    image_url: '',
+    extra_data: {
+      philosophy:
+        'Structural integrity is never a compromise. We build as if our own name is etched into every cubic meter of concrete.',
+      certifications: []
+    }
+  };
+
+  useEffect(() => {
+    setImageError(false);
+  }, [about.image_url]);
+
   const certifications = (about.extra_data?.certifications as string[]) || [];
+  const hasValidPhoto = Boolean(about.image_url && about.image_url.trim()) && !imageError;
+
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (scrollToSection(href)) {
+      e.preventDefault();
+    }
+  };
 
   return (
     <section id="about" className="py-24 bg-dark-900 border-t border-dark-800 relative overflow-hidden">
@@ -19,12 +48,26 @@ export const AboutSection: React.FC = () => {
           {/* Images Grid */}
           <div className="lg:col-span-5 relative">
             <div className="relative z-10 rounded-2xl overflow-hidden border border-gold-500/30 shadow-2xl shadow-black/80 bg-dark-950">
-              <img
-                src={about.image_url}
-                alt="Mohammad Mahfooz - Construction Contractor"
-                className="w-full h-[460px] object-cover object-top hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/20 to-transparent" />
+              {hasValidPhoto ? (
+                <img
+                  key={about.image_url}
+                  src={about.image_url}
+                  alt="Mohammad Mahfooz - Construction Contractor"
+                  className="w-full h-[460px] object-cover object-top hover:scale-105 transition-transform duration-700"
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <div className="w-full h-[460px] flex flex-col items-center justify-center bg-gradient-to-b from-dark-900 to-dark-950 text-center px-6">
+                  <div className="w-24 h-24 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center mb-4">
+                    <User className="w-12 h-12 text-gold-400" />
+                  </div>
+                  <p className="text-sm font-display font-bold text-slate-200">Mohammad Mahfooz</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Upload the contractor portrait photo from the Admin Dashboard.
+                  </p>
+                </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/20 to-transparent pointer-events-none" />
               
               <div className="absolute bottom-6 left-6 right-6 p-4 rounded-xl bg-dark-900/90 border border-gold-500/30 backdrop-blur-md">
                 <div className="flex items-center gap-3">
@@ -92,6 +135,7 @@ export const AboutSection: React.FC = () => {
             <div className="pt-4 flex flex-wrap items-center gap-4">
               <a
                 href={about.primary_button_link || '#services'}
+                onClick={(e) => handleAnchorClick(e, about.primary_button_link || '#services')}
                 className="px-6 py-3 rounded-lg bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-gold-500/20 flex items-center gap-2"
               >
                 <span>{about.primary_button_text || 'View Our Capabilities'}</span>
@@ -99,6 +143,7 @@ export const AboutSection: React.FC = () => {
               </a>
               <a
                 href={about.secondary_button_link || '#contact'}
+                onClick={(e) => handleAnchorClick(e, about.secondary_button_link || '#contact')}
                 className="px-6 py-3 rounded-lg bg-dark-950 hover:bg-dark-800 text-slate-200 hover:text-gold-300 border border-dark-700 text-xs font-semibold uppercase tracking-wider transition-all"
               >
                 {about.secondary_button_text || 'Direct Inquiries'}

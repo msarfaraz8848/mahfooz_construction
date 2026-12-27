@@ -1,19 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
 import { ImageUploadModal } from '../../components/common/ImageUploadModal';
-import { Save, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { Save, Image as ImageIcon, Sparkles, Eye, EyeOff, User } from 'lucide-react';
 
 export const ManageAbout: React.FC = () => {
-  const { sections, updateSection } = useWebsiteData();
+  const { sections, updateSection, showToast } = useWebsiteData();
 
   const aboutSection = sections.about || {
     id: 'sec-about',
     section_key: 'about',
-    title: 'Decades of Unyielding Craftsmanship and Engineering Integrity',
+    title: 'Craftsmanship and Engineering Integrity',
     subtitle: 'About Mohammad Mahfooz',
     content: '',
     badge_text: 'Contractor Leadership',
-    image_url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80',
+    image_url: '',
     extra_data: {
       philosophy: 'Structural integrity is never a compromise.',
       certifications: ['General Contracting Experience', 'Dedicated Site Supervision']
@@ -30,6 +30,8 @@ export const ManageAbout: React.FC = () => {
     ((aboutSection.extra_data?.certifications as string[]) || []).join('\n')
   );
   const [imageUrl, setImageUrl] = useState(aboutSection.image_url || '');
+  const [isPublished, setIsPublished] = useState<boolean>(aboutSection.is_published ?? true);
+  const [previewError, setPreviewError] = useState(false);
 
   useEffect(() => {
     if (!sections.about) return;
@@ -41,35 +43,78 @@ export const ManageAbout: React.FC = () => {
     setPhilosophy((s.extra_data?.philosophy as string) || '');
     setCertificationsText(((s.extra_data?.certifications as string[]) || []).join('\n'));
     setImageUrl(s.image_url || '');
+    setIsPublished(s.is_published);
+    setPreviewError(false);
   }, [sections.about]);
 
   const [isSaving, setIsSaving] = useState(false);
   const [imageModalOpen, setImageModalOpen] = useState(false);
 
+  const buildPayload = (overrides?: Partial<typeof aboutSection>) => {
+    const certifications = certificationsText
+      .split('\n')
+      .map((c) => c.trim())
+      .filter((c) => c.length > 0);
+
+    return {
+      title: title.trim() || 'Craftsmanship and Engineering Integrity',
+      subtitle: subtitle.trim() || undefined,
+      badge_text: badgeText.trim() || undefined,
+      content: content.trim(),
+      image_url: imageUrl.trim(),
+      is_published: isPublished,
+      extra_data: {
+        ...aboutSection.extra_data,
+        philosophy: philosophy.trim(),
+        certifications
+      },
+      ...overrides
+    };
+  };
+
+  // Immediately persist portrait photo when confirmed inside ImageUploadModal
+  // and publish the About section so it automatically displays on the Public Website.
+  const handlePortraitSelected = async ({ imageUrl: newUrl }: { imageUrl: string }) => {
+    const cleanedUrl = newUrl.trim();
+    setImageUrl(cleanedUrl);
+    setPreviewError(false);
+
+    const payload = sections.about
+      ? {
+          image_url: cleanedUrl,
+          is_published: true
+        }
+      : buildPayload({
+          image_url: cleanedUrl,
+          is_published: true
+        });
+
+    await updateSection('about', payload);
+    setIsPublished(true);
+  };
+
+  const handleTogglePublish = async () => {
+    const nextStatus = !isPublished;
+    setIsSaving(true);
+    try {
+      await updateSection('about', buildPayload({ is_published: nextStatus }));
+      setIsPublished(nextStatus);
+    } catch (err: any) {
+      console.error(err);
+      showToast(err.message || 'Error updating About section visibility.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
     try {
-      const certifications = certificationsText
-        .split('\n')
-        .map((c) => c.trim())
-        .filter((c) => c.length > 0);
-
-      await updateSection('about', {
-        title: title.trim(),
-        subtitle: subtitle.trim() || undefined,
-        badge_text: badgeText.trim() || undefined,
-        content: content.trim(),
-        image_url: imageUrl || undefined,
-        extra_data: {
-          ...aboutSection.extra_data,
-          philosophy: philosophy.trim(),
-          certifications
-        }
-      });
+      await updateSection('about', buildPayload());
     } catch (err: any) {
       console.error(err);
-      alert(err.message || 'Error updating About section');
+      showToast(err.message || 'Error updating About section.', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -86,7 +131,42 @@ export const ManageAbout: React.FC = () => {
             Update executive biography, leadership standards, licensing credentials, and portrait photography.
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={handleTogglePublish}
+          disabled={isSaving}
+          className="px-4 py-2 rounded-xl bg-dark-900 border border-dark-700 hover:border-gold-500/40 text-xs font-semibold text-slate-200 flex items-center gap-2 transition-colors shrink-0 disabled:opacity-50"
+        >
+          {isPublished ? (
+            <>
+              <EyeOff className="w-3.5 h-3.5 text-gold-400" />
+              <span>Set to Draft</span>
+            </>
+          ) : (
+            <>
+              <Eye className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Publish to Public Site</span>
+            </>
+          )}
+        </button>
       </div>
+
+      {!isPublished && (
+        <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span>
+            This About section is currently saved as <strong>Draft</strong>. Uploading a portrait photo or clicking Publish will make it live to public visitors.
+          </span>
+          <button
+            type="button"
+            onClick={handleTogglePublish}
+            disabled={isSaving}
+            className="px-3.5 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold uppercase tracking-wider text-[11px] shrink-0"
+          >
+            Publish Now
+          </button>
+        </div>
+      )}
 
       <div className="bg-dark-900 border border-dark-800 rounded-2xl p-6 sm:p-8 shadow-xl">
         <form onSubmit={handleSave} className="space-y-6">
@@ -95,6 +175,15 @@ export const ManageAbout: React.FC = () => {
               <Sparkles className="w-4 h-4 text-gold-400" />
               <span>Contractor Executive Bio & Principles</span>
             </h3>
+            <span
+              className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                isPublished
+                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                  : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+              }`}
+            >
+              {isPublished ? 'Published' : 'Draft'}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -195,11 +284,29 @@ export const ManageAbout: React.FC = () => {
               </button>
             </div>
 
-            {imageUrl ? (
+            {imageUrl && !previewError ? (
               <div className="relative aspect-[4/3] max-h-64 w-64 rounded-xl overflow-hidden bg-black border border-dark-700">
-                <img src={imageUrl} alt="Mohammad Mahfooz" className="w-full h-full object-cover object-top" />
+                <img
+                  key={imageUrl}
+                  src={imageUrl}
+                  alt="Mohammad Mahfooz"
+                  className="w-full h-full object-cover object-top"
+                  onError={() => setPreviewError(true)}
+                />
               </div>
-            ) : null}
+            ) : (
+              <div className="h-48 w-64 rounded-xl bg-dark-950 border border-dashed border-dark-700 flex flex-col items-center justify-center text-center px-4">
+                <User className="w-10 h-10 text-gold-400/60 mb-2" />
+                <p className="text-xs text-slate-400">
+                  {previewError
+                    ? 'Current portrait URL could not be loaded. Please upload a replacement photo.'
+                    : 'No portrait photo uploaded yet.'}
+                </p>
+              </div>
+            )}
+            <p className="text-[11px] text-slate-500 mt-2">
+              Saving a portrait photo immediately updates and publishes the photo on the Public Website.
+            </p>
           </div>
 
           {/* Submit */}
@@ -224,7 +331,7 @@ export const ManageAbout: React.FC = () => {
       <ImageUploadModal
         isOpen={imageModalOpen}
         onClose={() => setImageModalOpen(false)}
-        onImageSelected={({ imageUrl: newUrl }) => setImageUrl(newUrl)}
+        onImageSelected={handlePortraitSelected}
         initialImageUrl={imageUrl}
         title="Edit Contractor Portrait Photograph"
         confirmLabel={imageUrl ? 'Save Portrait Photo' : 'Confirm Photograph'}

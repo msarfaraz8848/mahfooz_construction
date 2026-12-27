@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useWebsiteData } from '../../context/WebsiteDataContext';
 import { useAuth } from '../../context/AuthContext';
+import { scrollToSection } from '../../lib/scroll';
 import { 
   Menu, 
   X, 
@@ -43,6 +44,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
   const cleanPhone = settings.phone ? settings.phone.replace(/[^0-9+]/g, '') : '';
   const cleanWhatsApp = settings.whatsapp ? settings.whatsapp.replace(/[^0-9]/g, '') : '';
 
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (scrollToSection(href, () => setMobileMenuOpen(false))) {
+      e.preventDefault();
+    }
+  };
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
@@ -54,7 +61,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-2 2xl:gap-4">
           {/* Brand Logo */}
-          <a href="#home" className="flex items-center gap-2.5 2xl:gap-3 group flex-shrink-0">
+          <a
+            href="#home"
+            onClick={(e) => handleAnchorClick(e, '#home')}
+            className="flex items-center gap-2.5 2xl:gap-3 group flex-shrink-0"
+          >
             <div className="w-9 h-9 2xl:w-10 2xl:h-10 rounded-lg bg-gradient-to-br from-gold-300 via-gold-500 to-gold-700 p-0.5 shadow-gold-glow flex-shrink-0">
               <div className="w-full h-full bg-dark-950 rounded-[7px] flex items-center justify-center">
                 <Compass className="w-4 h-4 2xl:w-5 2xl:h-5 text-gold-400 group-hover:rotate-45 transition-transform duration-500" />
@@ -76,6 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
               <a
                 key={link.label}
                 href={link.href}
+                onClick={(e) => handleAnchorClick(e, link.href)}
                 className="text-[11px] 2xl:text-xs uppercase tracking-wide 2xl:tracking-widest text-slate-300 hover:text-gold-400 font-medium transition-colors relative py-1 whitespace-nowrap after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[2px] after:bg-gold-500 hover:after:w-full after:transition-all"
               >
                 {link.label}
@@ -91,6 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
                 href={`tel:${cleanPhone}`}
                 className="hidden sm:flex items-center gap-2 p-2 2xl:px-3 2xl:py-2 text-xs font-semibold text-slate-300 hover:text-gold-400 border border-dark-700 hover:border-gold-500/40 rounded-lg transition-colors bg-dark-900/60 whitespace-nowrap flex-shrink-0"
                 title={`Call ${settings.phone}`}
+                aria-label={`Call ${settings.phone}`}
               >
                 <Phone className="w-4 h-4 2xl:w-3.5 2xl:h-3.5 text-gold-400 flex-shrink-0" />
                 <span className="hidden 2xl:inline whitespace-nowrap">{settings.phone}</span>
@@ -105,6 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
                 rel="noopener noreferrer"
                 className="hidden sm:flex p-2 text-emerald-400 hover:text-white border border-emerald-500/30 hover:bg-emerald-600/20 rounded-lg transition-colors bg-dark-900/60 flex-shrink-0"
                 title="Direct WhatsApp Consultation"
+                aria-label="Direct WhatsApp Consultation"
               >
                 <MessageSquare className="w-4 h-4" />
               </a>
@@ -113,6 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
             {/* Admin Portal Shortcut if logged in */}
             {isAdmin && (
               <button
+                type="button"
                 onClick={onNavigateAdmin}
                 className="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-2 text-xs font-semibold text-gold-400 bg-gold-500/10 border border-gold-500/40 rounded-lg hover:bg-gold-500/20 transition-colors whitespace-nowrap flex-shrink-0"
                 title="Access Admin Dashboard"
@@ -125,6 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
             {/* Primary CTA Quote */}
             <a
               href="#quote"
+              onClick={(e) => handleAnchorClick(e, '#quote')}
               className="hidden sm:inline-flex px-3.5 py-2 2xl:px-5 2xl:py-2.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-dark-950 text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-gold-500/20 hover:shadow-gold-500/40 active:scale-95 whitespace-nowrap flex-shrink-0"
             >
               Get a Quote
@@ -132,9 +148,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
 
             {/* Mobile / Tablet Menu Button */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="xl:hidden p-2 text-slate-300 hover:text-white border border-dark-700 rounded-lg bg-dark-900 flex-shrink-0"
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-5 h-5 text-gold-400" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -150,7 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
               <a
                 key={link.label}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={(e) => handleAnchorClick(e, link.href)}
                 className="text-sm uppercase tracking-wider text-slate-200 hover:text-gold-400 py-1 font-medium transition-colors"
               >
                 {link.label}
@@ -179,7 +197,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateAdmin }) => {
               )}
               <a
                 href="#quote"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={(e) => handleAnchorClick(e, '#quote')}
                 className="w-full text-center py-3 rounded-lg bg-gold-500 hover:bg-gold-400 text-dark-950 text-xs font-bold uppercase tracking-wider shadow-lg shadow-gold-500/20 mt-2"
               >
                 Request an Accurate Quote

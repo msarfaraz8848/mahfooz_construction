@@ -60,9 +60,11 @@ interface WebsiteDataContextType {
 
   // Project Photos
   addProjectPhoto: (projectId: string, photo: { image_url: string; caption?: string; alt_text?: string; is_cover?: boolean }) => Promise<ProjectPhoto>;
+  addProjectPhotos: (projectId: string, photos: { image_url: string; caption?: string; alt_text?: string; is_cover?: boolean }[]) => Promise<ProjectPhoto[]>;
   updateProjectPhoto: (projectId: string, photoId: string, updates: { image_url?: string; caption?: string; alt_text?: string }) => Promise<ProjectPhoto>;
   deleteProjectPhoto: (projectId: string, photoId: string) => Promise<void>;
   setCoverPhoto: (projectId: string, photoId: string) => Promise<void>;
+  reorderProjectPhotos: (projectId: string, orderedPhotoIds: string[]) => Promise<void>;
 
   // Services
   addService: (service: Omit<Service, 'id' | 'created_at' | 'updated_at'>) => Promise<Service>;
@@ -254,6 +256,35 @@ export const WebsiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
+  const addProjectPhotos = async (
+    projectId: string,
+    photos: { image_url: string; caption?: string; alt_text?: string; is_cover?: boolean }[]
+  ): Promise<ProjectPhoto[]> => {
+    const created: ProjectPhoto[] = [];
+    try {
+      for (const photo of photos) {
+        const newPhoto = await apiService.addProjectPhoto(projectId, photo);
+        created.push(newPhoto);
+      }
+      const updatedProjects = await apiService.getProjects(true);
+      setProjects(updatedProjects);
+      if (created.length > 0) {
+        showToast(`${created.length} ${created.length === 1 ? 'photograph' : 'photographs'} added to project gallery.`);
+      }
+      return created;
+    } catch (err: any) {
+      // Refresh so any photos that succeeded before an error remain visible
+      try {
+        const updatedProjects = await apiService.getProjects(true);
+        setProjects(updatedProjects);
+      } catch {
+        // Ignore refresh failure during error handling
+      }
+      showToast(err.message || 'Failed to add photographs.', 'error');
+      throw err;
+    }
+  };
+
   const updateProjectPhoto = async (
     projectId: string,
     photoId: string,
@@ -291,6 +322,18 @@ export const WebsiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
       showToast('Project cover photograph updated.');
     } catch (err: any) {
       showToast(err.message || 'Failed to update cover photograph.', 'error');
+      throw err;
+    }
+  };
+
+  const reorderProjectPhotos = async (projectId: string, orderedPhotoIds: string[]) => {
+    try {
+      await apiService.reorderProjectPhotos(projectId, orderedPhotoIds);
+      const updatedProjects = await apiService.getProjects(true);
+      setProjects(updatedProjects);
+      showToast('Project photo order updated.');
+    } catch (err: any) {
+      showToast(err.message || 'Failed to reorder photographs.', 'error');
       throw err;
     }
   };
@@ -420,9 +463,11 @@ export const WebsiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ c
         deleteProject,
         toggleProjectPublish,
         addProjectPhoto,
+        addProjectPhotos,
         updateProjectPhoto,
         deleteProjectPhoto,
         setCoverPhoto,
+        reorderProjectPhotos,
         addService,
         updateService,
         deleteService,
